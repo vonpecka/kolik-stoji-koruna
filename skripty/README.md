@@ -23,6 +23,7 @@ odpovídá `zdroje/manifest.csv`, a při neshodě skončí chybou.
 |---|---|---|
 | `kanal_3_3_uvery.py` | § 3.3 úroky z nových úvěrů firem a domácností | `vysledky/kanal_3_3_uvery_*.csv` |
 | `kanal_3_5_statni_dluh.py` | § 3.5 úroky ze státního dluhu | `vysledky/kanal_3_5_statni_dluh_*.csv` |
+| `kanal_5_vklady.py` | § 5 úroky z korunových vkladů (výhoda koruny) | `vysledky/kanal_5_vklady_*.csv` |
 
 ## Kanál 3.5: sloupce výsledků
 
@@ -104,3 +105,65 @@ Ruční kontrola: rok 2019, srovnání se Slovenskem. Z řad v `data/` vychází
 objem v buňkách 952,3 mld. Kč, náklad 10,748 mld. Kč, z toho podniky nad
 30 mil. Kč s pohyblivou sazbou 5,333 mld. Kč (384,8 mld. Kč nových úvěrů,
 rozdíl 1,386 p. b.). Test `Kanal33` v `test_vypocty.py` to hlídá.
+
+## Kanál 5: úroky z korunových vkladů (výhoda koruny)
+
+**Znaménko.** Skript počítá **výhodu** koruny jako kladné číslo
+(sloupce `vyhoda_*`): kladná výhoda znamená, že vkladatelé v ČR dostali na
+korunových vkladech víc, než by dostali za sazby srovnávacích zemí. Ve
+výsledku vrstvy 1 se odečítá (METODIKA.md § 5). Záporná výhoda je náklad
+koruny.
+
+**Vzorec.** Výhoda v roce t = Σ přes měsíce roku a buňky (sazba ČR − sazba
+srovnání) / 100 × stav korunových vkladů v ČR na konci měsíce / 12. Rozdíl
+sazeb se tak váží stavem vkladů a dvanáctina převádí měsíční stav na úrok
+za jeden měsíc. Ve výsledcích je uveden průměrný stav za rok.
+
+**Proč stav, ne nové obchody.** METODIKA.md § 5 násobí rozdíl sazeb
+objemem korunových vkladů, ne objemem nových vkladů. U jednodenních vkladů
+a vkladů s výpovědní lhůtou jsou podle metodiky MIR nové obchody totéž co
+stav. U vkladů s dohodnutou splatností se krátké vklady obnovují několikrát
+do roka a každá obnova je nový obchod: v roce 2023 bylo nových korunových
+vkladů domácností se splatností do 2 let 1 282,7 mld. Kč, průměrný stav
+474,2 mld. Kč. Roční rozdíl sazeb násobený novými obchody by tak úrok
+nadsadil zhruba 2,7krát. Úrok, který vkladatelé za rok skutečně dostanou,
+odpovídá sazbě ze stavů × stav. Proto obě strany berou sazby ze stavů.
+
+| Buňka | Řada ARAD (sazba / stav) | Série ECB MIR (sazba) |
+|---|---|---|
+| domácnosti, jednodenní | `SMIRSTOBVKM{IRS,OBJ}302CZK1` | `M.<země>.B.L21.A.R.A.2250.EUR.N` |
+| domácnosti, s dohodnutou splatností do 2 let | `SMIRSTOBVKM{IRS,OBJ}306CZK6` | `M.<země>.B.L22.L.R.A.2250.EUR.O` |
+| domácnosti, s dohodnutou splatností nad 2 roky | `SMIRSTOBVKM{IRS,OBJ}306CZK7` | `M.<země>.B.L22.H.R.A.2250.EUR.O` |
+| podniky, jednodenní | `SMIRSTOBVKM{IRS,OBJ}202CZK1` | `M.<země>.B.L21.A.R.A.2240.EUR.N` |
+| podniky, s dohodnutou splatností do 2 let | `SMIRSTOBVKM{IRS,OBJ}206CZK6` | `M.<země>.B.L22.L.R.A.2240.EUR.O` |
+| podniky, s dohodnutou splatností nad 2 roky | `SMIRSTOBVKM{IRS,OBJ}206CZK7` | `M.<země>.B.L22.H.R.A.2240.EUR.O` |
+| domácnosti a podniky, s výpovědní lhůtou | `SMIRSTOBVKM{IRS,OBJ}607CZK1` | `M.<země>.B.L23.D.R.A.2250.EUR.N` |
+
+Řady ARAD jsou ze statistiky úrokových sazeb MFI, stavy obchodů, vklady
+v CZK, měsíční; sazby v % p. a., stavy v Kč. Domácnosti jsou domácnosti
+a neziskové instituce sloužící domácnostem. Vklady s výpovědní lhůtou
+vykazuje ECB podle metodiky MIR za domácnosti a podniky dohromady (přiřazené
+domácnostem), ARAD je proto bere za nefinanční sektory. ARAD je nedělí podle
+délky výpovědní lhůty, srovnávací sazba je sazba ECB pro výpovědní lhůtu do
+3 měsíců. Repo obchody nejsou v buňkách; kontrolní řady stavu vkladů celkem
+(`SMIRSTOBVKMOBJ{301,201}CZK1`) je obsahují.
+
+Řady ECB začínají u Slovenska u jednodenních vkladů a vkladů s výpovědní
+lhůtou v lednu 2008, u vkladů s dohodnutou splatností v roce 2005,
+u Chorvatska v prosinci 2011. Pravidlo pokrytí 95 % a srovnání jsou stejné
+jako u kanálu 3.3. Konverzní kurz do výpočtu nevstupuje ze stejného důvodu
+jako u kanálu 3.3.
+
+`kanal_5_vklady_po_letech.csv`: rok, srovnání, `jen_s_eurem`, nejmenší
+počet zemí ve srovnání, průměrný stav korunových vkladů celkem, v buňkách
+výpočtu a se sazbou srovnání (mld. Kč), rozdíl sazeb vážený stavem
+v procentních bodech, výhoda celkem a po segmentech v mld. Kč.
+
+`kanal_5_vklady_scenare.csv`: součet výhody za scénáře A–D nominálně
+a v hodnotě ke konci posledního roku s úplnými daty (výnos 10letých
+dluhopisů ČR, inflace HICP).
+
+Ruční kontrola: rok 2023, srovnání se Slovenskem. Průměrný stav v buňkách
+4 495,1 mld. Kč, výhoda 83,919 mld. Kč, z toho jednodenní vklady domácností
+38,855 mld. Kč (průměrný stav 2 570,3 mld. Kč, rozdíl 1,512 p. b.). Test
+`Kanal5` v `test_vypocty.py` to hlídá.

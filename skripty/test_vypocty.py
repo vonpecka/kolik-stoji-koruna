@@ -6,6 +6,7 @@ from unittest import mock
 
 import kanal_3_3_uvery as k33
 import kanal_3_5_statni_dluh as k35
+import kanal_5_vklady as k5
 import spolecne as s
 
 
@@ -99,6 +100,18 @@ class Kanal33(unittest.TestCase):
         naklad, _, pokryto, _ = s.rocni_rozdil(bunky, 2019, ["SK"], True, 1)
         self.assertAlmostEqual(naklad / 1e9, 10.748, places=3)
         self.assertAlmostEqual(pokryto / 1e9, 952.3, places=1)
+
+
+class Kanal5(unittest.TestCase):
+    def test_rok_2023_slovensko(self):
+        # Ruční přepočet z dat v data/ (skripty/README.md): výhoda 83,919 mld. Kč
+        bunky, _ = k5.nacti_bunky(
+            s.DATA / "cnb_arad_mir_stavy_vkladu_czk.csv",
+            {(z, b[3]): s.DATA / "ecb" / f"MIR.M.{z}.{b[3]}.csv" for b in k5.BUNKY for z in k5.ZEME})
+        vyhoda, objem, pokryto, _ = s.rocni_rozdil(bunky, 2023, ["SK"], True, k5.STAV)
+        self.assertAlmostEqual(vyhoda / 1e9, 83.919, places=3)
+        self.assertAlmostEqual(objem / 1e9, 4495.1, places=1)
+        self.assertEqual(objem, pokryto)
 
 
 if __name__ == "__main__":
