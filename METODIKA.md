@@ -198,4 +198,4 @@ repozitáři. Kdokoli je může spustit a výsledek ověřit.
 | Verze | Změna | Důvod |
 |---|---|---|
 | 1 | první verze, zapracované připomínky z odborné kontroly návrhu | |
-| 2 | konverzní kurz: dvě citlivostní varianty, kurz z konce roku před začátkem scénáře a průměr posledních dvou let (§ 2) | otevřená otázka 1 z verze 1; kurz ovlivňuje kanály 3.3 a 3.5; volba jednoho kurzu by výsledek svázala s jediným datem |
+| 2 | konverzní kurz: dvě citlivostní varianty, kurz z konce roku před začátkem scénáře a průměr posledních dvou let (§ 2) | otevřená otázka 1 z verze 1; kurz se uplatní u veličin přepočítávaných mezi korunou a eurem (kanály 3.3, 3.5 a vklady v § 5 násobí rozdíl sazeb objemem v korunách, takže v nich nevstupuje); volba jednoho kurzu by výsledek svázala s jediným datem |
