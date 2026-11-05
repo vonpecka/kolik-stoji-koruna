@@ -16,33 +16,17 @@ import sys
 
 import spolecne as s
 
-EUROSTAT = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data"
 ZEME = ["CZ"] + sorted(s.EURO_OD)
 MF_URL = ("https://mf.gov.cz/cs/rozpoctova-politika/rizeni-statniho-dluhu/"
           "statistiky/vypujcni-pozadavky-a-kryti")
 
 
-def stahni_zdroje(stahnout):
-    vynosy = s.zdroj(
-        "eurostat_irt_lt_mcby_a",
-        "Dlouhodobé úrokové sazby pro hodnocení konvergence (10leté státní dluhopisy), roční průměr",
-        "Eurostat",
-        f"{EUROSTAT}/irt_lt_mcby_a?format=JSON&lang=en&sinceTimePeriod=2003&"
-        + "&".join(f"geo={z}" for z in ZEME),
-        "eurostat_irt_lt_mcby_a.json", stahnout)
-    hicp = s.zdroj(
-        "eurostat_prc_hicp_aind_cz",
-        "HICP Česko, roční průměr indexu (2015 = 100)",
-        "Eurostat",
-        f"{EUROSTAT}/prc_hicp_aind?format=JSON&lang=en&geo=CZ&coicop=CP00&unit=INX_A_AVG"
-        "&sinceTimePeriod=2003",
-        "eurostat_prc_hicp_aind_cz.json", stahnout)
-    mf = s.zdroj(
+def stahni_mf(stahnout):
+    return s.zdroj(
         "mf_vypujcni_pozadavky",
         "Výpůjční požadavky a krytí; Potřeba a zdroje financování (mld. Kč)",
         "Ministerstvo financí ČR",
         MF_URL, "mf_vypujcni_pozadavky.html", stahnout)
-    return vynosy, hicp, mf
 
 
 def emise_statnich_dluhopisu(cesta_mf):
@@ -87,10 +71,9 @@ def vynos_srovnani(vynosy, zeme, rok, jen_s_eurem):
 
 def main():
     stahnout = "--stahnout" in sys.argv
-    cesta_vynosy, cesta_hicp, cesta_mf = stahni_zdroje(stahnout)
+    cesta_vynosy, _, inflace = s.vynos_a_inflace_cz(stahnout)
+    cesta_mf = stahni_mf(stahnout)
     vynosy = {z: s.eurostat_rada(cesta_vynosy, z) for z in ZEME}
-    hicp = s.eurostat_rada(cesta_hicp, "CZ")
-    inflace = {r: (hicp[r] / hicp[r - 1] - 1) * 100 for r in hicp if r - 1 in hicp}
     emise = emise_statnich_dluhopisu(cesta_mf)
 
     konec = max(r for r in emise if r in vynosy["CZ"])

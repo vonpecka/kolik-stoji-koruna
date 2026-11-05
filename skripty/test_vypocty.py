@@ -1,6 +1,10 @@
 """Kontroly výpočtů: python3 -m unittest discover skripty"""
+import os
+import tempfile
 import unittest
+from unittest import mock
 
+import kanal_3_3_uvery as k33
 import kanal_3_5_statni_dluh as k35
 import spolecne as s
 
@@ -25,6 +29,76 @@ class Kanal35(unittest.TestCase):
         vynosy = {"SK": {2008: 4.0, 2009: 5.0}, "SI": {2008: 2.0, 2009: 3.0}}
         self.assertEqual(k35.vynos_srovnani(vynosy, ["SK", "SI"], 2008, True), (2.0, 1))
         self.assertEqual(k35.vynos_srovnani(vynosy, ["SK", "SI"], 2008, False), (3.0, 2))
+
+
+class RozdilSazeb(unittest.TestCase):
+    """Společný výpočet kanálů 3.3 a 5: (r_CZ − r_srovnání) × objem po měsících."""
+
+    def bunka(self, sazba_cz, objem, srovnani):
+        return {"sazba_cz": {(2010, m): sazba_cz for m in range(1, 13)},
+                "objem_cz": {(2010, m): objem for m in range(1, 13)},
+                "srovnani": {z: {(2010, m): r for m in range(1, 13)} for z, r in srovnani.items()}}
+
+    def test_nove_obchody(self):
+        # 3 % proti 1 % na 100 Kč měsíčně: 12 × 2 Kč
+        b = self.bunka(3.0, 100.0, {"SK": 1.0})
+        self.assertEqual(s.rocni_rozdil([b], 2010, ["SK"], False, 1), (24.0, 1200.0, 1200.0, 1))
+
+    def test_stav_dvanactina(self):
+        # stav 1200 Kč po celý rok, rozdíl 2 pb: 24 Kč za rok
+        b = self.bunka(3.0, 1200.0, {"SK": 1.0})
+        castka, objem, _, _ = s.rocni_rozdil([b], 2010, ["SK"], False, 1 / 12)
+        self.assertAlmostEqual(castka, 24.0)
+        self.assertAlmostEqual(objem, 1200.0)
+
+    def test_prumer_zemi_a_jen_s_eurem(self):
+        # SK euro od 2009 (2 %), LT až od 2015 (4 %): bez omezení průměr 3 %, jinak jen SK
+        b = self.bunka(5.0, 100.0, {"SK": 2.0, "LT": 4.0})
+        self.assertAlmostEqual(s.rocni_rozdil([b], 2010, ["SK", "LT"], False, 1)[0], 24.0)
+        self.assertAlmostEqual(s.rocni_rozdil([b], 2010, ["SK", "LT"], True, 1)[0], 36.0)
+
+    def test_chybejici_sazba_srovnani(self):
+        b = self.bunka(3.0, 100.0, {"SK": 1.0})
+        del b["srovnani"]["SK"][(2010, 5)]
+        castka, objem, pokryto, _ = s.rocni_rozdil([b], 2010, ["SK"], False, 1)
+        self.assertEqual((castka, objem, pokryto), (22.0, 1200.0, 1100.0))
+
+    def test_pokryti_roku(self):
+        self.assertTrue(s.rok_pokryty(100.0, 95.0))
+        self.assertFalse(s.rok_pokryty(100.0, 94.9))
+        self.assertFalse(s.rok_pokryty(0.0, 0.0))
+
+    def test_posledni_uplny_rok(self):
+        rada = {(2024, m): 1.0 for m in range(1, 13)}
+        rada.update({(2025, m): 1.0 for m in range(1, 10)})
+        self.assertEqual(s.posledni_uplny_rok([rada]), 2024)
+
+
+class Stahovani(unittest.TestCase):
+    def test_klic_neni_v_chybe(self):
+        tajne = "TESTKLIC123"
+        with mock.patch.dict(os.environ, {"TEST_KLIC": tajne}):
+            with self.assertRaises(SystemExit) as e:
+                s.stahni(f"http://127.0.0.1:9/?api_key={s.MISTO_KLICE}", "TEST_KLIC")
+        self.assertNotIn(tajne, str(e.exception))
+
+    def test_arad_csv(self):
+        with tempfile.TemporaryDirectory() as d:
+            cesta = os.path.join(d, "a.csv")
+            with open(cesta, "w", encoding="utf-8") as f:
+                f.write('indicator_id;snapshot_id;period;value\n"X";;"20190131";1.5\n"X";;"20190228";\n')
+            self.assertEqual(s.arad_rady(cesta), {"X": {(2019, 1): 1.5}})
+
+
+class Kanal33(unittest.TestCase):
+    def test_rok_2019_slovensko(self):
+        # Ruční přepočet z dat v data/ (skripty/README.md): 10,748 mld. Kč
+        bunky, _ = k33.nacti_bunky(
+            s.DATA / "cnb_arad_mir_nove_uvery_czk.csv",
+            {(z, b[3]): s.DATA / "ecb" / f"MIR.M.{z}.{b[3]}.csv" for b in k33.BUNKY for z in k33.ZEME})
+        naklad, _, pokryto, _ = s.rocni_rozdil(bunky, 2019, ["SK"], True, 1)
+        self.assertAlmostEqual(naklad / 1e9, 10.748, places=3)
+        self.assertAlmostEqual(pokryto / 1e9, 952.3, places=1)
 
 
 if __name__ == "__main__":
