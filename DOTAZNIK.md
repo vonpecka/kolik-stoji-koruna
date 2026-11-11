@@ -30,7 +30,9 @@ napadnutelné.
 Pod každou otázkou je řádek **Odpověď**. Stačí písmeno varianty, případně
 pár slov. Můžeš ho doplnit přímo sem (ty nebo tvůj agent), nebo poslat
 čísla otázek s odpověďmi zprávou. Kde máme doporučení, je u varianty
-napsané; když souhlasíš, stačí „ano“.
+napsané; když souhlasíš, stačí „ano“. Kde doporučení chybí, je otázka
+opravdu otevřená. Když si nejsi jistý, napiš „nechám na vás“, rozhodneme
+s odborníkem při revizi.
 
 Odpovědi zapíšeme do `METODIKA.md` jako verzi 3, s důvodem v tabulce verzí.
 
@@ -49,6 +51,9 @@ dluhu proti skupině zemí ve scénáři A vychází 9,5 mld. Kč, nebo 34,8 mld
   Srovnání je čisté, ale v prvních letech chybí data.
 - **b)** Započítat ji po celé období (`jen_s_eurem = 0`). Dat je víc, jenže
   se pak zčásti srovnáváme s jinou vlastní měnou, ne s eurem.
+
+Doporučení záměrně nedáváme, obě varianty jsou obhajitelné. Ve studii můžeme
+ukázat obě, ale jedna musí být hlavní.
 
 **Odpověď:**
 
@@ -191,7 +196,8 @@ o svobodném přístupu k informacím (106/1999 Sb.): roční kurzové zisky
 a ztráty Národního fondu za roky 2004–2025. Žádost musí podat člověk, ne
 agent.
 
-- **a)** Ano, podá ji ……, žádost připravíme.
+- **a)** Ano, podá ji Mikuláš nebo někdo z iniciativy (napiš kdo), text
+  žádosti připravíme.
 - **b)** Ne.
 
 **Odpověď:**
