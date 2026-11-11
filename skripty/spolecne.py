@@ -19,7 +19,8 @@ KOREN = Path(__file__).resolve().parent.parent
 DATA = KOREN / "data"
 VYSLEDKY = KOREN / "vysledky"
 MANIFEST = KOREN / "zdroje" / "manifest.csv"
-SLOUPCE_MANIFESTU = ["id", "popis", "vydavatel", "url", "soubor", "sha256", "stazeno", "archiv"]
+# rok vydání, licence (kód, viz zdroje/README.md), skupina (data nebo skupina rešerše 1–4), licence_pozn
+SLOUPCE_MANIFESTU = ["id", "popis", "vydavatel", "url", "soubor", "sha256", "stazeno", "archiv", "rok", "licence", "skupina", "licence_pozn"]
 
 # METODIKA.md § 2
 SCENARE = {"A": 2004, "B": 2009, "C": 2012, "D": 2019}
@@ -85,6 +86,8 @@ def zdroj(id_, popis, vydavatel, url, soubor, stahnout, archiv="", klic_env=None
             "soubor": f"data/{soubor}", "sha256": sha256(cesta),
             "stazeno": datetime.date.today().isoformat(),
             "archiv": archiv or stary.get("archiv", ""),
+            "rok": stary.get("rok", ""), "licence": stary.get("licence", ""),
+            "skupina": stary.get("skupina", "data"), "licence_pozn": stary.get("licence_pozn", ""),
         }
         uloz_manifest(manifest)
         return cesta
