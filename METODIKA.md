@@ -1,6 +1,6 @@
 # Metodika: Kolik stojí koruna
 
-Verze 1
+Verze 2
 
 Tento dokument popisuje, co a jak počítáme, dřív než vzniknou výsledky.
 Každá pozdější změna metodiky projde v tomto repozitáři samostatnou větví
@@ -46,6 +46,20 @@ pravidla EU vyžadují nejméně dva roky v mechanismu ERM II. Počítáme ho ja
 horní mez časového rozsahu.
 
 Konec období je poslední rok, za který jsou k dispozici úplná data.
+
+### Konverzní kurz
+
+V každém scénáři potřebujeme kurz, kterým by se koruna převedla na euro.
+Počítáme dvě citlivostní varianty:
+
+| Varianta | Kurz CZK/EUR |
+|---|---|
+| K1 | kurz ČNB k poslednímu pracovnímu dni roku před začátkem scénáře |
+| K2 | průměr denních kurzů ČNB za dva kalendářní roky před začátkem scénáře |
+
+Například pro scénář B (začátek 1. 1. 2009) je K1 kurz k 31. 12. 2008
+a K2 průměr kurzů za roky 2007 a 2008. Zdrojem jsou kurzy devizového trhu
+ČNB. Výsledky uvádíme pro obě varianty.
 
 ## 3. Vrstva 1: kanály
 
@@ -146,7 +160,7 @@ Chorvatsko) uvádíme v diskusi s daty.
   srovnávacích zemí proto uvádíme i bez pobaltských států.
 - **Test robustnosti:** metoda syntetické kontroly. Srovnávanou proměnnou je
   reálný HDP na obyvatele v paritě kupní síly.
-- **Citlivostní analýza:** začátek (scénáře A-D), konverzní kurz, převod na
+- **Citlivostní analýza:** začátek (scénáře A-D), konverzní kurz (§ 2), převod na
   dnešní hodnotu inflací místo výnosu dluhopisů (§ 7), volba srovnávacích zemí a podíl zajištěných
   obchodů.
 
@@ -170,8 +184,7 @@ vlády ČR a ČNB. Nepřepočítáváme je, uvádíme rozsah a zdroj.
 
 ## 10. Otevřené otázky
 
-1. **Konverzní kurz:** jakým kurzem by se koruna v každém scénáři
-   převedla na euro. Ovlivňuje kanály 3.3 a 3.5.
+1. **Konverzní kurz:** vyřešeno ve verzi 2, viz § 2.
 2. **Kurzové riziko nezajištěných firem:** zdroj dat a metoda.
 
 ## 11. Využití umělé inteligence
@@ -185,3 +198,4 @@ repozitáři. Kdokoli je může spustit a výsledek ověřit.
 | Verze | Změna | Důvod |
 |---|---|---|
 | 1 | první verze, zapracované připomínky z odborné kontroly návrhu | |
+| 2 | konverzní kurz: dvě citlivostní varianty, kurz z konce roku před začátkem scénáře a průměr posledních dvou let (§ 2) | otevřená otázka 1 z verze 1; kurz se uplatní u veličin přepočítávaných mezi korunou a eurem (kanály 3.3, 3.5 a vklady v § 5 násobí rozdíl sazeb objemem v korunách, takže v nich nevstupuje); volba jednoho kurzu by výsledek svázala s jediným datem |
