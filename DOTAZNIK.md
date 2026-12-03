@@ -1,8 +1,12 @@
 # Dotazník k metodice: kanály 3.3, 3.5, 3.6 a § 5
 
-Pomocná větev `k-nahlednuti-tomas`, stav k 11. 11. 2026. **Pracovní
-dokument, ne výsledek studie.** Čísla ve výsledcích jsou předběžná, dokud
-nepadnou odpovědi níže.
+**Rozhodnuto 29. 11. 2026:** odpovědi Tomáše Hatara jsou zapsané u každé
+otázky a promítnuté do [`METODIKA.md`](METODIKA.md) jako verze 3 (tabulka
+verzí na konci). Dotazník zůstává jako záznam, z čeho verze 3 vychází.
+Čísla ve výsledcích jsou dál předběžná, dokud nebudou přepočítaná podle
+verze 3 (stav přepočtu je v [`skripty/README.md`](skripty/README.md)).
+
+Původně pomocná větev `k-nahlednuti-tomas`, stav k 11. 11. 2026.
 
 ## Co v téhle větvi je
 
@@ -55,7 +59,7 @@ dluhu proti skupině zemí ve scénáři A vychází 9,5 mld. Kč, nebo 34,8 mld
 Doporučení záměrně nedáváme, obě varianty jsou obhajitelné. Ve studii můžeme
 ukázat obě, ale jedna musí být hlavní.
 
-**Odpověď:**
+**Odpověď:** a) hlavní varianta (zemi započítat až od roku, kdy měla euro), b) jako citlivost.
 
 ### 2. Hlavní srovnání u úvěrů: Slovensko, nebo skupina zemí?
 
@@ -67,7 +71,7 @@ Metodika (§ 6) má jako hlavní srovnání Slovensko a skupinu jako citlivost.
   rozdíl ve studii vysvětlíme. *(doporučujeme)*
 - **b)** Jinak, napiš jak.
 
-**Odpověď:**
+**Odpověď:** a) Slovensko hlavní, skupina jako citlivost.
 
 ### 3. Kdy je rok porovnatelný
 
@@ -78,7 +82,7 @@ jsme zvolili sami.
 - **a)** 95 % je v pořádku. *(doporučujeme)*
 - **b)** Jiná hranice: ……
 
-**Odpověď:**
+**Odpověď:** a) 95 %.
 
 ---
 
@@ -98,7 +102,7 @@ Krátkodobé nástroje peněžního trhu a spořicí dluhopisy zahrnuté nejsou.
 - **a)** Zahraniční emise vyřadit, u let 2004–2007 to výslovně přiznat. *(doporučujeme)*
 - **b)** Nechat, jak to je.
 
-**Odpověď:**
+**Odpověď:** a) zahraniční emise vyřadit, roky 2004–2007 přiznat.
 
 ### 5. Státní dluh: jeden rok úroku, nebo celá doba splatnosti?
 
@@ -110,7 +114,7 @@ a úrok se platí každý rok. Náklad je tak nejspíš podhodnocený.
 - **b)** Počítat po celou dobu splatnosti. Přesnější, ale potřebujeme
   emise rozdělené podle splatnosti, a ty teprve musíme dohledat.
 
-**Odpověď:**
+**Odpověď:** b) po celou dobu splatnosti, nebo aspoň počítat ze stavu dluhu.
 
 ### 6. Úvěry: jeden rok úroku z každého nového úvěru
 
@@ -122,7 +126,7 @@ V roce 2019 tvořily polovinu celého nákladu kanálu.
 - **b)** Přidat variantu ze stavu úvěrů (kolik dluhu je v daný okamžik
   nesplaceno) a ukázat obě.
 
-**Odpověď:**
+**Odpověď:** b) přidat variantu ze stavu úvěrů, a stav jako hlavní.
 
 ### 7. Vklady: počítat ze stavu, ne z nových vkladů
 
@@ -135,7 +139,7 @@ nadsadil asi 2,7krát.
 - **a)** Schválit výpočet ze stavu. *(doporučujeme)*
 - **b)** Vrátit se k novým obchodům.
 
-**Odpověď:**
+**Odpověď:** a) výpočet ze stavu.
 
 ### 8. Velké podnikové úvěry s delší fixací
 
@@ -145,7 +149,7 @@ jeden rok. V roce 2019 to bylo asi 44 z 996 mld. Kč.
 - **a)** Nechat mimo výpočet a přiznat to.
 - **b)** Dopočítat je jako rozdíl od celku. Pokryje to víc, ale přidá to odhad.
 
-**Odpověď:**
+**Odpověď:** a) nechat mimo výpočet a přiznat.
 
 ---
 
@@ -166,7 +170,7 @@ eura banky přijdou asi o 4,9 mld. Sk ročně (8,2 % hrubého příjmu za rok
   pro Česko. *(doporučujeme)*
 - **b)** Jinak, napiš jak (třeba konkrétní zdroj, který znáš).
 
-**Odpověď:**
+**Odpověď:** a) zatím hrubě, ale symetricky: i u vkladů hrubě a čistě.
 
 ---
 
@@ -187,7 +191,7 @@ ani metodu, takže ho nepoužijeme.
   stejný efekt by se projevil vyšší inflací. Jako náklad by to výsledek
   nadsadilo.
 
-**Odpověď:**
+**Odpověď:** a) skutečné kurzové zisky a ztráty Národního fondu.
 
 ### 11. Požádat ministerstvo financí o data?
 
@@ -200,7 +204,7 @@ agent.
   žádosti připravíme.
 - **b)** Ne.
 
-**Odpověď:**
+**Odpověď:** a) ano, podat oficiálně za spolek.
 
 ### 12. Když data nebudou
 
@@ -208,7 +212,7 @@ agent.
   v metodice mezi otevřenými otázkami. *(doporučujeme)*
 - **b)** Jinak, napiš jak.
 
-**Odpověď:**
+**Odpověď:** a) kanál vyřadit s odůvodněním.
 
 ### 13. Hrubý odhad z plateb Evropské komise?
 
@@ -218,7 +222,7 @@ Museli bychom ale domýšlet, kdy přesně platby přišly, proto jsme ho neděl
 - **a)** Nedělat. *(doporučujeme)*
 - **b)** Spočítat a výslovně ho označit jako odhad.
 
-**Odpověď:**
+**Odpověď:** a) nedělat.
 
 ---
 
