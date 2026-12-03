@@ -23,8 +23,12 @@ class Kanal35(unittest.TestCase):
     def test_emise_z_dat_mf(self):
         emise = k35.emise_statnich_dluhopisu(s.DATA / "mf_vypujcni_pozadavky.html")
         self.assertAlmostEqual(emise[2004], 165.5)               # stará tabulka
-        self.assertAlmostEqual(emise[2008], 123.6 + 48.2)        # domácí + zahraniční trh
+        self.assertAlmostEqual(emise[2008], 123.6)               # jen domácí trh (verze 3)
         self.assertAlmostEqual(emise[2019], 280.9)
+        vcetne = k35.emise_statnich_dluhopisu(s.DATA / "mf_vypujcni_pozadavky.html", zahranicni=True)
+        self.assertAlmostEqual(vcetne[2008], 123.6 + 48.2)       # domácí + zahraniční trh
+        self.assertAlmostEqual(vcetne[2004], emise[2004])        # stará tabulka trhy nerozlišuje
+        self.assertAlmostEqual(sum(vcetne[r] - emise[r] for r in range(2008, 2013)), 222.5)
 
     def test_srovnani_jen_s_eurem(self):
         vynosy = {"SK": {2008: 4.0, 2009: 5.0}, "SI": {2008: 2.0, 2009: 3.0}}

@@ -1,8 +1,9 @@
 """Kanál 3.5: úroky ze státního dluhu (METODIKA.md § 3.5).
 
 Náklad v roce t = (výnos 10letých dluhopisů ČR − výnos srovnávacích zemí)
-× hrubá emise státních dluhopisů ČR v roce t. Kladné číslo je náklad koruny,
-záporné výhoda koruny.
+× hrubá emise korunových státních dluhopisů ČR v roce t. Kladné číslo je
+náklad koruny, záporné výhoda koruny. Dluhopisy vydané na zahraničních
+trzích (v eurech) se nezapočítávají (METODIKA.md § 3.5, verze 3).
 
 Výnosy: Eurostat irt_lt_mcby_a (dlouhodobé úrokové sazby pro hodnocení
 konvergence, roční průměr). Emise: Ministerstvo financí ČR, tabulky
@@ -29,15 +30,16 @@ def stahni_mf(stahnout):
         MF_URL, "mf_vypujcni_pozadavky.html", stahnout)
 
 
-def emise_statnich_dluhopisu(cesta_mf):
-    """{rok: hrubá emise státních dluhopisů v mld. Kč}, domácí i zahraniční trh.
+def emise_statnich_dluhopisu(cesta_mf, zahranicni=False):
+    """{rok: hrubá emise státních dluhopisů v mld. Kč}.
 
     Do roku 2007 řádek „hrubá emise státních dluhopisů“ z tabulky výpůjční
-    potřeby, od roku 2008 součet „Hrubá emise SDD na domácím trhu“
-    a „na zahraničních trzích“ z tabulky potřeby a zdrojů financování.
-    Spořicí dluhopisy a nástroje peněžního trhu nejsou zahrnuté.
+    potřeby; ta domácí a zahraniční trh nerozlišuje. Od roku 2008 „Hrubá emise
+    SDD na domácím trhu“ z tabulky potřeby a zdrojů financování, se
+    zahranicni=True k ní i „na zahraničních trzích“. Spořicí dluhopisy
+    a nástroje peněžního trhu nejsou zahrnuté.
     """
-    stara, nova = {}, {}
+    stara, domaci, zahr = {}, {}, {}
     for tab in s.html_tabulky(cesta_mf):
         hlavicka = next((r for r in tab if any(b.isdigit() and len(b) == 4 for b in r)), None)
         if not hlavicka:
@@ -46,20 +48,24 @@ def emise_statnich_dluhopisu(cesta_mf):
         for r in tab:
             popis = " ".join(r[:2]).lower()
             if "hrubá emise státních dluhopisů" in popis:
-                cil, pricist = stara, False
-            elif popis.startswith("hrubá emise sdd"):
-                cil, pricist = nova, True
+                cil = stara
+            elif popis.startswith("hrubá emise sdd na domácím"):
+                cil = domaci
+            elif popis.startswith("hrubá emise sdd na zahraničních"):
+                cil = zahr
             else:
                 continue
             for i, rok in roky.items():
-                hodnota = s.cislo(r[i])
-                cil[rok] = cil.get(rok, 0.0) + hodnota if pricist else hodnota
-    if not nova or not stara:
+                cil[rok] = s.cislo(r[i])
+    if not domaci or not zahr or not stara or set(domaci) != set(zahr):
         raise SystemExit("V tabulkách MF chybí řádky s hrubou emisí, změnil se formát stránky?")
-    # Kontrola návaznosti: roky, které jsou v obou tabulkách, se musí shodovat.
-    for rok in sorted(set(stara) & set(nova)):
-        if abs(stara[rok] - nova[rok]) > 0.05:
-            raise SystemExit(f"Emise {rok}: stará tabulka {stara[rok]}, nová {nova[rok]}.")
+    # Kontrola návaznosti: roky, které jsou v obou tabulkách, se musí shodovat
+    # (stará tabulka zahrnuje domácí i zahraniční trh).
+    for rok in sorted(set(stara) & set(domaci)):
+        if abs(stara[rok] - domaci[rok] - zahr[rok]) > 0.05:
+            raise SystemExit(f"Emise {rok}: stará tabulka {stara[rok]}, "
+                             f"nová {domaci[rok] + zahr[rok]}.")
+    nova = {r: domaci[r] + (zahr[r] if zahranicni else 0.0) for r in domaci}
     return {**{r: v for r, v in stara.items() if r < min(nova)}, **nova}
 
 
@@ -75,6 +81,7 @@ def main():
     cesta_mf = stahni_mf(stahnout)
     vynosy = {z: s.eurostat_rada(cesta_vynosy, z) for z in ZEME}
     emise = emise_statnich_dluhopisu(cesta_mf)
+    emise_vcetne_zahr = emise_statnich_dluhopisu(cesta_mf, zahranicni=True)
 
     konec = max(r for r in emise if r in vynosy["CZ"])
     po_letech, scenare = [], []
@@ -93,7 +100,10 @@ def main():
                     "zemi_ve_srovnani": pocet,
                     "vynos_cz_pct": y_cz, "vynos_srovnani_pct": _r(y_srov, 4),
                     "rozdil_pb": _r(None if y_srov is None or y_cz is None else y_cz - y_srov, 4),
-                    "emise_mld_kc": _r(emise.get(rok), 1), "naklad_mld_kc": _r(naklad, 3),
+                    "emise_mld_kc": _r(emise.get(rok), 1),
+                    "emise_zahranicni_vyrazena_mld_kc": _r(
+                        None if rok not in emise else emise_vcetne_zahr[rok] - emise[rok], 1),
+                    "naklad_mld_kc": _r(naklad, 3),
                 })
             for scenar, zacatek in s.SCENARE.items():
                 v = {r: n for r, n in naklady.items() if r >= zacatek}

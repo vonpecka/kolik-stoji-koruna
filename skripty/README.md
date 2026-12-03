@@ -25,13 +25,34 @@ odpovídá `zdroje/manifest.csv`, a při neshodě skončí chybou.
 | `kanal_3_5_statni_dluh.py` | § 3.5 úroky ze státního dluhu | `vysledky/kanal_3_5_statni_dluh_*.csv` |
 | `kanal_5_vklady.py` | § 5 úroky z korunových vkladů (výhoda koruny) | `vysledky/kanal_5_vklady_*.csv` |
 
+## Stav přepočtu podle metodiky verze 3
+
+Metodika verze 3 (odpovědi na `DOTAZNIK.md`) mění, co je hlavní varianta
+a jaký objem se násobí rozdílem sazeb. Ve výpočtech je zatím promítnuté:
+
+| Změna (METODIKA.md) | Stav |
+|---|---|
+| hlavní varianta srovnání je `jen_s_eurem` = 1, varianta 0 je citlivost (§ 6) | obě varianty jsou ve výsledcích, hlavní je řádek s `jen_s_eurem` = 1 |
+| státní dluh jen z korunových dluhopisů, bez emisí na zahraničních trzích (§ 3.5) | hotovo, viz kanál 3.5 níž |
+| státní dluh: úrok po celou dobu splatnosti, do té doby ze stavu korunového dluhu (§ 3.5) | ještě ne, kanál zatím počítá jeden rok úroku z hrubé emise |
+| úvěry: hlavní varianta ze stavu úvěrů, nové úvěry jako citlivost (§ 3.3) | ještě ne, kanál zatím počítá jen z nových úvěrů |
+| vklady ze stavu (§ 5) | hotovo už od verze 2 |
+| u úroků zatím jen hrubý náklad, symetricky (§ 4) | platí, kanály 3.3 a § 5 počítají hrubě |
+
+Dokud nejsou hotové všechny řádky, čísla kanálů 3.3 a 3.5 neodpovídají
+hlavní variantě metodiky a nejsou výsledkem studie.
+
 ## Kanál 3.5: sloupce výsledků
 
 `kanal_3_5_statni_dluh_po_letech.csv`: rok, srovnání (`SK`, `skupina`,
 `skupina_bez_pobalti`), `jen_s_eurem` (1 = ve srovnání jsou jen země v letech,
 kdy používaly euro), výnosy v %, rozdíl v procentních bodech, hrubá emise
-státních dluhopisů a náklad v mld. Kč. Kladný náklad je náklad koruny,
-záporný výhoda koruny.
+korunových státních dluhopisů (`emise_mld_kc`), emise na zahraničních trzích,
+která se do výpočtu nezapočítává (`emise_zahranicni_vyrazena_mld_kc`, od
+roku 2008; v letech 2008–2012 celkem 222,5 mld. Kč), a náklad v mld. Kč.
+Kladný náklad je náklad koruny, záporný výhoda koruny. Tabulka Ministerstva
+financí pro roky 2004–2007 domácí a zahraniční emise nerozlišuje, tyto roky
+obsahují všechny emise státních dluhopisů.
 
 `kanal_3_5_statni_dluh_scenare.csv`: součet za scénáře A–D nominálně
 a v hodnotě ke konci posledního roku s daty, převedený výnosem 10letých
