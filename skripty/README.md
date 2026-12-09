@@ -21,28 +21,62 @@ odpovídá `zdroje/manifest.csv`, a při neshodě skončí chybou.
 
 | Skript | Kanál | Výsledky |
 |---|---|---|
-| `kanal_3_3_uvery.py` | § 3.3 úroky z nových úvěrů firem a domácností | `vysledky/kanal_3_3_uvery_*.csv` |
-| `kanal_3_5_statni_dluh.py` | § 3.5 úroky ze státního dluhu | `vysledky/kanal_3_5_statni_dluh_*.csv` |
+| `kanal_3_3_uvery.py` | § 3.3 úroky z úvěrů firem a domácností: hlavní varianta ze stavu úvěrů, citlivost z nových úvěrů | `vysledky/kanal_3_3_uvery_stav_*.csv` (hlavní), `vysledky/kanal_3_3_uvery_po_letech.csv` a `_scenare.csv` (citlivost) |
+| `kanal_3_5_statni_dluh.py` | § 3.5 úroky ze státního dluhu: hlavní varianta ze stavu dluhu, citlivost z hrubé emise | `vysledky/kanal_3_5_statni_dluh_stav_*.csv` (hlavní), `vysledky/kanal_3_5_statni_dluh_po_letech.csv` a `_scenare.csv` (citlivost) |
 | `kanal_5_vklady.py` | § 5 úroky z korunových vkladů (výhoda koruny) | `vysledky/kanal_5_vklady_*.csv` |
 
 ## Stav přepočtu podle metodiky verze 3
 
 Metodika verze 3 (odpovědi na `DOTAZNIK.md`) mění, co je hlavní varianta
-a jaký objem se násobí rozdílem sazeb. Ve výpočtech je zatím promítnuté:
+a jaký objem se násobí rozdílem sazeb. Stav k 9. 12. 2026:
 
 | Změna (METODIKA.md) | Stav |
 |---|---|
 | hlavní varianta srovnání je `jen_s_eurem` = 1, varianta 0 je citlivost (§ 6) | obě varianty jsou ve výsledcích, hlavní je řádek s `jen_s_eurem` = 1 |
-| státní dluh jen z korunových dluhopisů, bez emisí na zahraničních trzích (§ 3.5) | hotovo, viz kanál 3.5 níž |
-| státní dluh: úrok po celou dobu splatnosti, do té doby ze stavu korunového dluhu (§ 3.5) | ještě ne, kanál zatím počítá jeden rok úroku z hrubé emise |
-| úvěry: hlavní varianta ze stavu úvěrů, nové úvěry jako citlivost (§ 3.3) | ještě ne, kanál zatím počítá jen z nových úvěrů |
+| státní dluh jen z korunových dluhopisů, bez emisí na zahraničních trzích (§ 3.5) | hotovo v obou variantách kanálu 3.5 |
+| státní dluh: úrok po celou dobu splatnosti, do té doby ze stavu korunového dluhu (§ 3.5) | hotovo ze stavu dluhu (hlavní varianta, viz kanál 3.5 níž); výpočet po jednotlivých emisích podle splatnosti zatím ne, chybí data o emisích podle splatnosti; hrubá emise zůstává jako citlivost |
+| úvěry: hlavní varianta ze stavu úvěrů, nové úvěry jako citlivost (§ 3.3) | hotovo, viz kanál 3.3 níž |
 | vklady ze stavu (§ 5) | hotovo už od verze 2 |
 | u úroků zatím jen hrubý náklad, symetricky (§ 4) | platí, kanály 3.3 a § 5 počítají hrubě |
+| evropské fondy: skutečné kurzové rozdíly Národního fondu (§ 3.6) | skript zatím není, data nejsou veřejná; text žádosti Ministerstvu financí je v [`zdroje/zadost-mf-kurzove-rozdily.md`](../zdroje/zadost-mf-kurzove-rozdily.md), žádost zatím nebyla podána |
 
-Dokud nejsou hotové všechny řádky, čísla kanálů 3.3 a 3.5 neodpovídají
-hlavní variantě metodiky a nejsou výsledkem studie.
+Otevřené k posouzení:
 
-## Kanál 3.5: sloupce výsledků
+- Kanál 3.5 ze stavu násobí stav dluhu rozdílem **aktuálních** výnosů
+  10letých dluhopisů v daném roce, ne rozdílem sazeb, za které byly
+  jednotlivé dluhopisy vydány. Přesnější je výpočet po emisích, na který
+  chybí data o emisích podle splatnosti.
+- Tabulky MF dělí dluh podle trhu vydání (domácí, zahraniční), ne podle
+  měny. Jestli domácí střednědobé a dlouhodobé dluhopisy obsahují i emise
+  v eurech, z tabulek nevyplývá.
+- Spotřebitelské a ostatní úvěry domácností ze stavu se srovnávají se
+  stejnou sazbou ECB (položka A25), ECB je u stavů nerozlišuje.
+
+## Kanál 3.5, hlavní varianta: ze stavu korunového dluhu
+
+**Vzorec.** Náklad v roce t = (výnos 10letých dluhopisů ČR − výnos
+srovnání) / 100 × průměrný stav střednědobých a dlouhodobých státních
+dluhopisů na domácím trhu v roce t, tj. průměr stavu ke konci roku t−1
+a t. Stav je z tabulek Ministerstva financí
+[Struktura a vývoj státního dluhu](https://mf.gov.cz/cs/rozpoctova-politika/rizeni-statniho-dluhu/statistiky/struktura-a-vyvoj-statniho-dluhu),
+řádek „Střednědobé a dlouhodobé státní dluhopisy“ pod „Domácí dluh“.
+Dluhopisy vydané na zahraničních trzích jsou v zahraničním dluhu a do
+výpočtu nevstupují, a to ve všech letech, i 2004–2007. Státní pokladniční
+poukázky a spořicí dluhopisy zahrnuté nejsou.
+
+`kanal_3_5_statni_dluh_stav_po_letech.csv`: rok, srovnání, `jen_s_eurem`,
+výnosy v %, rozdíl v procentních bodech, stav ke konci roku
+(`stav_konec_roku_mld_kc`), průměrný stav (`prumerny_stav_mld_kc`)
+a náklad v mld. Kč. `kanal_3_5_statni_dluh_stav_scenare.csv`: součet za
+scénáře A–D jako u ostatních kanálů.
+
+Ruční kontrola: rok 2019, srovnání se Slovenskem. Stav ke konci 2018
+1 377,1 mld. Kč a 2019 1 419,2 mld. Kč, průměr 1 398,15 mld. Kč, rozdíl
+výnosů 1,55 − 0,25 = 1,30 p. b., náklad 18,176 mld. Kč. Test
+`Kanal35.test_stav_domacich_dluhopisu` hlídá načtení stavu ze všech tří
+tabulek MF.
+
+## Kanál 3.5, citlivost: z hrubé emise, sloupce výsledků
 
 `kanal_3_5_statni_dluh_po_letech.csv`: rok, srovnání (`SK`, `skupina`,
 `skupina_bez_pobalti`), `jen_s_eurem` (1 = ve srovnání jsou jen země v letech,
@@ -58,7 +92,51 @@ obsahují všechny emise státních dluhopisů.
 a v hodnotě ke konci posledního roku s daty, převedený výnosem 10letých
 dluhopisů ČR a inflací (HICP), METODIKA.md § 7.
 
-## Kanál 3.3: úroky z nových úvěrů
+## Kanál 3.3, hlavní varianta: úroky ze stavu úvěrů
+
+**Vzorec.** Náklad v roce t = Σ přes měsíce roku a buňky (sazba ze stavů
+ČR − sazba ze stavů srovnání) / 100 × stav korunových úvěrů v ČR na konci
+měsíce / 12. Stejný postup jako u vkladů (kanál 5): sazba ze stavů je
+průměrná sazba všech nesplacených úvěrů, takže výsledek odpovídá úroku,
+který dlužníci za rok skutečně zaplatí. Kladné číslo je náklad koruny.
+
+**Buňky** jsou sektor, druh úvěru a původní splatnost, jak je ČNB i ECB
+vykazují u stavů obchodů ve statistice MIR. Fixaci sazby statistika
+u stavů nevykazuje.
+
+| Buňka | Řada ARAD (sazba / stav) | Série ECB MIR (sazba) |
+|---|---|---|
+| podniky; do 1 roku, 1–5 let, nad 5 let | `SMIRSTOBUVM{IRS,OBJ}201CZK{2,3,4}` | `M.<země>.B.A20.{F,I,J}.R.A.2240.EUR.O` |
+| domácnosti na bydlení; do 1 roku, 1–5 let, nad 5 let | `SMIRSTOBUVM{IRS,OBJ}305CZK{2,3,4}` | `M.<země>.B.A22.{F,I,J}.R.A.2250.EUR.O` |
+| domácnosti spotřebitelské; do 1 roku, 1–5 let, nad 5 let | `SMIRSTOBUVM{IRS,OBJ}322CZK{2,3,4}` | `M.<země>.B.A25.{F,I,J}.R.A.2250.EUR.O` |
+| domácnosti ostatní; do 1 roku, 1–5 let, nad 5 let | `SMIRSTOBUVM{IRS,OBJ}325CZK{2,3,4}` | `M.<země>.B.A25.{F,I,J}.R.A.2250.EUR.O` |
+
+Podniky jsou nefinanční podniky celkem, domácnosti domácnosti a neziskové
+instituce sloužící domácnostem. U stavů obsahují úvěry i kontokorenty,
+revolvingy a pohledávky z karet, na obou stranách stejně (ARAD řada 322
+„včetně KTK, BÚ a karet“, ECB A20 a A25). ECB u stavů nerozlišuje
+spotřebitelské a ostatní úvěry domácností; obě české buňky se proto
+srovnávají se sazbou A25. Na rozdíl od nových úvěrů tu nic nechybí: buňky
+pokrývají celý stav korunových úvěrů podnikům a domácnostem (kontrolní
+řady `SMIRSTOBUVMOBJ{201,301}CZK1`; ve sloupcích výsledků se shodují).
+
+Řady ARAD jsou měsíční od roku 2001, ECB u Slovenska od ledna 2005
+(úvěry na bydlení se splatností do 1 roku od února 2008, jejich podíl na
+stavu je malý), u Chorvatska od prosince 2011. Pravidlo pokrytí
+95 % a srovnání jsou stejné jako u nových úvěrů.
+
+`kanal_3_3_uvery_stav_po_letech.csv`: rok, srovnání, `jen_s_eurem`,
+nejmenší počet zemí ve srovnání, průměrný stav korunových úvěrů celkem,
+v buňkách a se sazbou srovnání (mld. Kč), rozdíl sazeb vážený stavem
+v procentních bodech, náklad celkem a po segmentech v mld. Kč.
+`kanal_3_3_uvery_stav_scenare.csv`: součet za scénáře A–D jako u ostatních
+kanálů.
+
+Ruční kontrola: rok 2019, srovnání se Slovenskem. Průměrný stav v buňkách
+2 463,7 mld. Kč, náklad 19,105 mld. Kč, z toho úvěry na bydlení
+9,027 mld. Kč. Test `Kanal33Stav` v `test_vypocty.py` to hlídá.
+
+## Kanál 3.3, citlivost: úroky z nových úvěrů
 
 **Vzorec.** Náklad v roce t = Σ přes měsíce roku a buňky (sazba ČR − sazba
 srovnání) / 100 × objem nových korunových úvěrů v ČR za měsíc. Rozdíl sazeb

@@ -30,6 +30,15 @@ class Kanal35(unittest.TestCase):
         self.assertAlmostEqual(vcetne[2004], emise[2004])        # stará tabulka trhy nerozlišuje
         self.assertAlmostEqual(sum(vcetne[r] - emise[r] for r in range(2008, 2013)), 222.5)
 
+    def test_stav_domacich_dluhopisu(self):
+        # Struktura a vývoj státního dluhu, domácí SDD ke konci roku, všechny tři tabulky MF
+        stav = k35.stav_domacich_dluhopisu(s.DATA / "mf_struktura_statniho_dluhu.html")
+        self.assertAlmostEqual(stav[2004], 397.0)                # tabulka 1993–2004
+        self.assertAlmostEqual(stav[2008], 735.6)                # tabulka 2005–2011
+        self.assertAlmostEqual(stav[2018], 1377.1)               # tabulka 2012–2025
+        self.assertAlmostEqual(stav[2019], 1419.2)
+        self.assertAlmostEqual(k35.prumerny_stav(stav)[2019], (1377.1 + 1419.2) / 2)
+
     def test_srovnani_jen_s_eurem(self):
         vynosy = {"SK": {2008: 4.0, 2009: 5.0}, "SI": {2008: 2.0, 2009: 3.0}}
         self.assertEqual(k35.vynos_srovnani(vynosy, ["SK", "SI"], 2008, True), (2.0, 1))
@@ -104,6 +113,22 @@ class Kanal33(unittest.TestCase):
         naklad, _, pokryto, _ = s.rocni_rozdil(bunky, 2019, ["SK"], True, 1)
         self.assertAlmostEqual(naklad / 1e9, 10.748, places=3)
         self.assertAlmostEqual(pokryto / 1e9, 952.3, places=1)
+
+
+class Kanal33Stav(unittest.TestCase):
+    def test_rok_2019_slovensko(self):
+        # Ruční přepočet z dat v data/ (skripty/README.md): 19,105 mld. Kč
+        bunky, celkem = k33.nacti_bunky(
+            s.DATA / "cnb_arad_mir_stavy_uveru_czk.csv",
+            {(z, b[3]): s.DATA / "ecb" / f"MIR.M.{z}.{b[3]}.csv" for b in k33.BUNKY_STAV for z in k33.ZEME},
+            "stav")
+        naklad, objem, pokryto, _ = s.rocni_rozdil(bunky, 2019, ["SK"], True, k33.STAV)
+        self.assertAlmostEqual(naklad / 1e9, 19.105, places=3)
+        self.assertAlmostEqual(objem / 1e9, 2463.7, places=1)
+        self.assertEqual(objem, pokryto)
+        bydleni, _, _, _ = s.rocni_rozdil([b for b in bunky if b["segment"] == "domacnosti_bydleni"],
+                                          2019, ["SK"], True, k33.STAV)
+        self.assertAlmostEqual(bydleni / 1e9, 9.027, places=3)
 
 
 class Kanal5(unittest.TestCase):
