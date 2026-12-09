@@ -35,3 +35,13 @@ dovoluje. U ostatních je v manifestu adresa a otisk.
 | `poznamka` | výhrady; u `nenalezeno` co jsme prošli |
 
 Údaj, který se nenašel, je `nenalezeno`. Nenahrazujeme ho podobným zdrojem.
+
+## Žádosti o informace
+
+Data, která nejsou veřejná, žádáme podle zákona č. 106/1999 Sb.,
+o svobodném přístupu k informacím. Text žádosti je v repozitáři, odpověď
+přidáme do manifestu jako zdroj.
+
+| Žádost | Kanál | Stav |
+|---|---|---|
+| [`zadost-mf-kurzove-rozdily.md`](zadost-mf-kurzove-rozdily.md): kurzové rozdíly Národního fondu 2004–2025, Ministerstvo financí | 3.6 | návrh textu, zatím nepodáno |
