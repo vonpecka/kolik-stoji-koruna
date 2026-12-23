@@ -146,6 +146,56 @@ def vynos_a_inflace_cz(stahnout):
     return cesta_vynosy, eurostat_rada(cesta_vynosy, "CZ"), inflace
 
 
+# Eurozóna v platební bilanci: EA20 tam, kde ji Eurostat vykazuje (od 2013),
+# před tím EA19 (bez Chorvatska; rozdíl je pod 1 % obratu, viz 2013).
+PARTNER_EUROZONA = ("EA20", "EA19")
+
+
+def obchod_s_eurozonou(stahnout):
+    """Toky ČR s eurozónou z platební bilance a převodní řady (METODIKA.md § 3.1, § 3.2).
+
+    Vrací slovník řad {rok: hodnota}: `vyvoz` a `dovoz` zboží a služeb
+    a `cesty` (výdaje rezidentů ČR na cesty, debet položky Cestovní ruch)
+    v mil. EUR, `partner` (který agregát eurozóny rok nese), `kurz` (průměrný
+    kurz CZK/EUR) a `hdp` (HDP ČR v mil. Kč, běžné ceny).
+    """
+    eurostat = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data"
+    cesta_pb = zdroj(
+        "eurostat_bop_c6_a_cz_eurozona",
+        "Platební bilance ČR podle partnera (BPM6), ročně: zboží a služby (GS) a cestovní ruch (SD), kredit a debet, partner EA19 a EA20",
+        "Eurostat",
+        f"{eurostat}/bop_c6_a?format=JSON&lang=en&geo=CZ&currency=MIO_EUR&sector10=S1&sectpart=S1"
+        "&bop_item=GS&bop_item=SD&stk_flow=CRE&stk_flow=DEB&partner=EA19&partner=EA20&sinceTimePeriod=2004",
+        "eurostat_bop_c6_a_cz_eurozona.json", stahnout, zacatek=b"{")
+    cesta_kurz = zdroj(
+        "eurostat_ert_bil_eur_a_czk",
+        "Kurz CZK/EUR, roční průměr",
+        "Eurostat",
+        f"{eurostat}/ert_bil_eur_a?format=JSON&lang=en&currency=CZK&statinfo=AVG&sinceTimePeriod=2004",
+        "eurostat_ert_bil_eur_a_czk.json", stahnout, zacatek=b"{")
+    cesta_hdp = zdroj(
+        "eurostat_nama_10_gdp_cz",
+        "HDP ČR v běžných cenách, mil. Kč",
+        "Eurostat",
+        f"{eurostat}/nama_10_gdp?format=JSON&lang=en&geo=CZ&na_item=B1GQ&unit=CP_MNAC&sinceTimePeriod=2004",
+        "eurostat_nama_10_gdp_cz.json", stahnout, zacatek=b"{")
+    rady = {"vyvoz": {}, "dovoz": {}, "cesty": {}, "partner": {}}
+    for partner in reversed(PARTNER_EUROZONA):  # EA19 napřed, EA20 ji přepíše
+        vyvoz = eurostat_rada(cesta_pb, "CZ", bop_item="GS", stk_flow="CRE", partner=partner)
+        dovoz = eurostat_rada(cesta_pb, "CZ", bop_item="GS", stk_flow="DEB", partner=partner)
+        cesty = eurostat_rada(cesta_pb, "CZ", bop_item="SD", stk_flow="DEB", partner=partner)
+        for rok in vyvoz.keys() & dovoz.keys():
+            rady["vyvoz"][rok], rady["dovoz"][rok] = vyvoz[rok], dovoz[rok]
+            rady["partner"][rok] = partner
+            # cesty jen ze stejného agregátu jako obchod v tomtéž roce
+            rady["cesty"].pop(rok, None)
+            if rok in cesty:
+                rady["cesty"][rok] = cesty[rok]
+    rady["kurz"] = eurostat_rada(cesta_kurz, "CZ")  # řada kurzu rozměr geo nemá
+    rady["hdp"] = eurostat_rada(cesta_hdp, "CZ")
+    return rady
+
+
 # --- ČNB ARAD -------------------------------------------------------------
 
 ARAD_API = "https://www.cnb.cz/aradb/api/v1/data"

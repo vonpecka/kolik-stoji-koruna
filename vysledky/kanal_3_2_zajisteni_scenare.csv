@@ -1,0 +1,13 @@
+scenar,zacatek,konec,varianta,roku_s_daty,roku_bez_dat,nominalne_mld_kc,dnesni_hodnota_vynos_mld_kc,dnesni_hodnota_inflace_mld_kc
+A,2004,2025,nizka,21,1,6.91,9.0,10.22
+A,2004,2025,stredni,21,1,24.88,32.4,36.78
+A,2004,2025,vysoka,21,1,103.68,135.02,153.24
+B,2009,2025,nizka,16,1,5.82,7.17,8.21
+B,2009,2025,stredni,16,1,20.95,25.83,29.56
+B,2009,2025,vysoka,16,1,87.31,107.61,123.15
+C,2012,2025,nizka,13,1,5.06,6.1,6.94
+C,2012,2025,stredni,13,1,18.23,21.96,25.0
+C,2012,2025,vysoka,13,1,75.95,91.48,104.17
+D,2019,2025,nizka,6,1,2.66,3.03,3.25
+D,2019,2025,stredni,6,1,9.59,10.9,11.71
+D,2019,2025,vysoka,6,1,39.94,45.41,48.78

@@ -4,6 +4,8 @@ import tempfile
 import unittest
 from unittest import mock
 
+import kanal_3_1_konverze as k31
+import kanal_3_2_zajisteni as k32
 import kanal_3_3_uvery as k33
 import kanal_3_5_statni_dluh as k35
 import kanal_5_vklady as k5
@@ -17,6 +19,43 @@ class DnesniHodnota(unittest.TestCase):
 
     def test_chybejici_sazba(self):
         self.assertIsNone(s.dnesni_hodnota({2020: 100}, {2022: 10}, 2022))
+
+
+class Kanal31a32(unittest.TestCase):
+    RADY = {"vyvoz": {2020: 600.0, 2021: 700.0}, "dovoz": {2020: 400.0, 2021: 300.0},
+            "cesty": {2021: 20.0}, "partner": {2020: "EA19", 2021: "EA20"},
+            "kurz": {2020: 25.0, 2021: 25.0, 2022: 24.0}, "hdp": {2020: 5000.0, 2021: 5000.0}}
+
+    def test_konverze(self):
+        r = k31.naklady_po_letech(self.RADY)
+        # obrat 1000 mil. EUR × 25 = 25 mld. Kč; střední spread 0,25 %
+        self.assertAlmostEqual(r[2021]["obrat_s_eurozonou_mld_kc"], 25.0)
+        self.assertAlmostEqual(r[2021]["naklad_firmy_stredni_mld_kc"], 25.0 * 0.0025)
+        # cesty 20 mil. EUR × 25 = 0,5 mld. Kč; střední 2,25 %
+        self.assertAlmostEqual(r[2021]["naklad_domacnosti_stredni_mld_kc"], 0.5 * 0.0225)
+        # bez dat o cestách není součet, náklad firem ano
+        self.assertIsNone(r[2020]["naklad_celkem_stredni_mld_kc"])
+        self.assertAlmostEqual(r[2020]["naklad_firmy_vysoka_mld_kc"], 25.0 * 0.005)
+        self.assertNotIn(2022, r)  # kurz bez obchodu rok nevytvoří
+
+    def test_zajisteni(self):
+        r = k32.naklady_po_letech(self.RADY)
+        # vývoz 700 mil. EUR × 25 = 17,5 mld. Kč; zajištěno 36 %; přirážka 0,15 %
+        self.assertAlmostEqual(r[2021]["zajisteny_vyvoz_stredni_mld_kc"], 17.5 * 0.36)
+        self.assertAlmostEqual(r[2021]["naklad_stredni_mld_kc"], 17.5 * 0.36 * 0.0015)
+
+    def test_eurozona_z_dat(self):
+        rady = s.obchod_s_eurozonou(False)
+        # Eurostat bop_c6_a, CZ, GS kredit: EA19 2004 = 36 648,1; EA20 2024 = 133 595,1 mil. EUR
+        self.assertEqual((rady["partner"][2012], rady["partner"][2013]), ("EA19", "EA20"))
+        self.assertAlmostEqual(rady["vyvoz"][2004], 36648.1)
+        self.assertAlmostEqual(rady["vyvoz"][2024], 133595.1)
+        self.assertAlmostEqual(rady["dovoz"][2024], 98171.5)
+        # cesty: EA19 od 2008, od 2013 ze stejného agregátu jako obchod (EA20)
+        self.assertNotIn(2007, rady["cesty"])
+        self.assertAlmostEqual(rady["cesty"][2008], 1813.0)
+        self.assertAlmostEqual(rady["cesty"][2013], 2119.5)
+        self.assertAlmostEqual(rady["kurz"][2024], 25.12)
 
 
 class Kanal35(unittest.TestCase):

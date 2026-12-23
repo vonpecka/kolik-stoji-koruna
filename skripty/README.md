@@ -21,6 +21,8 @@ odpovídá `zdroje/manifest.csv`, a při neshodě skončí chybou.
 
 | Skript | Kanál | Výsledky |
 |---|---|---|
+| `kanal_3_1_konverze.py` | § 3.1 konverze měn: firmy (obchod s eurozónou) a domácnosti (cesty), tři varianty spreadu | `vysledky/kanal_3_1_konverze_*.csv` |
+| `kanal_3_2_zajisteni.py` | § 3.2 kurzové zajištění: zajištěný vývoz do eurozóny × přirážka forwardu, tři varianty | `vysledky/kanal_3_2_zajisteni_*.csv` |
 | `kanal_3_3_uvery.py` | § 3.3 úroky z úvěrů firem a domácností: hlavní varianta ze stavu úvěrů, citlivost z nových úvěrů | `vysledky/kanal_3_3_uvery_stav_*.csv` (hlavní), `vysledky/kanal_3_3_uvery_po_letech.csv` a `_scenare.csv` (citlivost) |
 | `kanal_3_5_statni_dluh.py` | § 3.5 úroky ze státního dluhu: hlavní varianta ze stavu dluhu, citlivost z hrubé emise | `vysledky/kanal_3_5_statni_dluh_stav_*.csv` (hlavní), `vysledky/kanal_3_5_statni_dluh_po_letech.csv` a `_scenare.csv` (citlivost) |
 | `kanal_5_vklady.py` | § 5 úroky z korunových vkladů (výhoda koruny) | `vysledky/kanal_5_vklady_*.csv` |
@@ -266,3 +268,64 @@ Ruční kontrola: rok 2023, srovnání se Slovenskem. Průměrný stav v buňká
 4 495,1 mld. Kč, výhoda 83,919 mld. Kč, z toho jednodenní vklady domácností
 38,855 mld. Kč (průměrný stav 2 570,3 mld. Kč, rozdíl 1,512 p. b.). Test
 `Kanal5` v `test_vypocty.py` to hlídá.
+
+## Kanály 3.1 a 3.2: konverze měn a kurzové zajištění
+
+**Bez srovnávacích zemí.** U úrokových kanálů je náklad rozdíl sazeb proti
+srovnávací zemi. Konverze CZK↔EUR a jejich zajištění by s eurem vůči
+eurozóně odpadly celé, náklad se proto počítá jen podle scénáře začátku
+(§ 2). Sloupce `srovnani` a `jen_s_eurem` tu nejsou, místo nich je
+`varianta` (`nizka`, `stredni`, `vysoka`) jednotkového nákladu.
+
+**Expozice z platební bilance.** Eurostat `bop_c6_a`, Česko podle partnera,
+zboží a služby (GS) a cestovní ruch (SD), v mil. EUR, převod na Kč ročním
+průměrným kurzem (`ert_bil_eur_a`). Partner je EA20 od 2013, kdy ho Eurostat
+vykazuje, před tím EA19 (bez Chorvatska; v roce 2013 je rozdíl 0,5 %
+vývozu). Cestovní ruch podle partnera je od 2008. Platební bilance podle
+partnera za 2025 zatím není, rok 2025 je proto u obou kanálů rok bez dat
+(`roku_bez_dat`), u ostatních kanálů ho součty scénářů obsahují.
+
+**Kanál 3.1.** Náklad = (vývoz + dovoz zboží a služeb s eurozónou) ×
+spread pro firmy + výdaje rezidentů na cesty do eurozóny × spread a poplatky
+pro drobné klienty. Varianty a jejich zdroje jsou v `PARAMETRY` ve skriptu:
+
+| Skupina | Nízká | Střední | Vysoká |
+|---|---|---|---|
+| firmy, obchod s eurozónou | 0,10 % (předpoklad) | 0,25 % (Úřad vlády 2014, `s1_o001`) | 0,50 % (obchodní kurz ČNB pro klienty, `s4_o27`) |
+| domácnosti, cesty | 1,0 % (karta s nízkým poplatkem, `s4_o29`) | 2,25 % (lístek bank, `s4_o28`) | 4,0 % (lístek bank, `s4_o25`, `s4_o26`) |
+
+Nespočítané skupiny z § 3.1: eurové platby mezi tuzemskými firmami (známe
+podíl kolem 20 %, ne objem, `s4_o07`, `s4_n02`), převody domácností
+a DCC (podíl transakcí s DCC nenalezen, `s4_n03`). Kanál je v tom
+dolním odhadem. Střední varianta dává 0,19–0,24 % HDP ročně, Úřad vlády
+odhadl 0,22 % HDP (2013, `s1_o001`), NBS ex post pro Slovensko 0,3 % HDP
+(`s3_o36`).
+
+**Kanál 3.2.** Náklad = vývoz zboží a služeb do eurozóny × podíl vývozu
+zajištěného deriváty × přirážka forwardu **nad spotový spread**. Zajištěný
+vývoz se převádí forwardem místo spotu a spotový spread za něj už nese
+kanál 3.1; plná marže forwardu by ho započítala dvakrát.
+
+| Parametr | Nízká | Střední | Vysoká |
+|---|---|---|---|
+| podíl zajištěného vývozu | 30 % (2017, `s4_o21`) | 36 % (2025, `s4_o14`) | 45 % (2024, čtvrtletí, `s4_o08`) |
+| přirážka forwardu nad spot | 0,05 % | 0,15 % | 0,50 % |
+
+**Přirážka forwardu nemá zdroj.** Ceníky bank uvádějí jen horní mez podle
+MiFID II (2,5–4,5 % nominálu, `s4_o23`, `s4_o24`), typickou marži jsme
+nenašli (`s4_n01`); všechny tři varianty jsou předpoklad k posouzení
+(`DOTAZNIK-3-1-3-2.md`). Podíl zajištění má body jen od 2017; vzorek velkých
+exportérů 2005–2009 udává 88 % (`s1_o059`), ten ale nepokrývá celý vývoz.
+
+**Kontrola z obratu devizového trhu.** BIS Triennial Survey (ČNB, `s1_o060`,
+`s1_o061`) uvádí obrat CZK proti EUR s nefinančními klienty v dubnu: spot
+3,7 mld. USD denně, forwardy 2,0 mld. (2025). Za rok je to řádově
+několikanásobek obratu s eurozónou; hrubý obrat zahrnuje obchody
+nadnárodních skupin a opakované obchody téže firmy. Jako expozici ho
+nepoužíváme, je v dotazníku jako otázka.
+
+**Ověření.** Rok 2019 přepočtený vlastním kódem přímo z JSON odpovědí
+Eurostatu (bez `spolecne.py`): firmy 11,768, domácnosti 2,144, zajištění
+1,441 mld. Kč ve střední variantě, shodně s výsledky. Testy
+`Kanal31a32` zčervenaly na mutacích (jen vývoz místo obratu, opačné pořadí
+EA19/EA20, přirážka bez dělení stem).
