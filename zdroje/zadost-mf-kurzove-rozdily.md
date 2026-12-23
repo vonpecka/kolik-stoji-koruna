@@ -6,7 +6,8 @@ nevykazují, proto o ně žádáme podle zákona č. 106/1999 Sb., o svobodném
 přístupu k informacím. Když data nedostaneme, kanál 3.6 vyřadíme
 s odůvodněním (`DOTAZNIK.md`, otázka 12).
 
-**Stav:** návrh textu k věcnému ověření. Žádost podává spolek svým jménem;
+**Stav:** text věcně ověřil Tomáš Hatar (23. 12. 2026), jeho tři připomínky
+jsou zapracované; čeká na údaje spolku a sazbu. Žádost podává spolek svým jménem;
 údaje žadatele v hranatých závorkách doplní spolek před odesláním. Pod
 textem je přehled, z čeho vychází údaje o adresátovi a zákonné náležitosti.
 
