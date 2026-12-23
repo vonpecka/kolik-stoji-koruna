@@ -40,7 +40,8 @@ o poskytnutí těchto informací:
    jednotlivých kalendářních letech: součet kurzových zisků a součet
    kurzových ztrát, které vznikly při přepočtu a konverzi peněžních
    prostředků spravovaných Národním fondem (§ 37 zákona č. 218/2000 Sb.,
-   o rozpočtových pravidlech) mezi eurem a českou korunou.
+   o rozpočtových pravidlech) mezi eurem a českou korunou, případně
+   i kurzové rozdíly u jiných měn, pokud je Národní fond eviduje.
 2. **Členění podle fondů nebo programových období** (zejména programová
    období 2004–2006, 2007–2013, 2014–2020 a 2021–2027), pokud ho
    Ministerstvo financí v evidenci Národního fondu vede.
@@ -58,8 +59,11 @@ Informace prosíme poskytnout elektronicky do datové schránky žadatele,
 číselné údaje pokud možno ve strojově čitelném formátu (například XLSX
 nebo CSV), pokud v něm existují.
 
-Informace použijeme ve veřejně dostupné studii o nákladech a výhodách
-koruny, kterou zpracováváme s otevřenou metodikou a otevřenými daty.
+Informace použijeme ve veřejně dostupné studii o nákladech a přínosech
+vlastní měny, kterou zpracováváme s otevřenou metodikou a otevřenými daty.
+
+Pokud by poskytnutí některé části bylo spojeno s úhradou podle § 17,
+prosíme o předchozí oznámení výše úhrady.
 
 Děkujeme.
 
