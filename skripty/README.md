@@ -27,6 +27,7 @@ odpovídá `zdroje/manifest.csv`, a při neshodě skončí chybou.
 | `kanal_3_3_uvery.py` | § 3.3 úroky z úvěrů firem a domácností: hlavní varianta ze stavu úvěrů, citlivost z nových úvěrů | `vysledky/kanal_3_3_uvery_stav_*.csv` (hlavní), `vysledky/kanal_3_3_uvery_po_letech.csv` a `_scenare.csv` (citlivost) |
 | `kanal_3_5_statni_dluh.py` | § 3.5 úroky ze státního dluhu: hlavní varianta ze stavu dluhu, citlivost z hrubé emise | `vysledky/kanal_3_5_statni_dluh_stav_*.csv` (hlavní), `vysledky/kanal_3_5_statni_dluh_po_letech.csv` a `_scenare.csv` (citlivost) |
 | `kanal_5_vklady.py` | § 5 úroky z korunových vkladů (výhoda koruny) | `vysledky/kanal_5_vklady_*.csv` |
+| `naklady_eura.py` | § 5 náklady, které by přineslo euro, NÁVRH: vklad do ESM, jednorázové náklady přechodu, jednorázový efekt na ceny | `vysledky/naklady_eura_*.csv` |
 
 ## Stav přepočtu podle metodiky verze 3
 
@@ -382,3 +383,89 @@ zčervenaly na šesti mutacích (½ → 1, 360 místo 365 dní, saldo celkem mí
 součtu sald, bez odečtu zajištění, σ√T místo σ√T/2, změna přes přelom
 roku).
 
+
+## § 5: náklady, které by přineslo euro (návrh)
+
+**Stav: návrh k posouzení** (`DOTAZNIK-5-naklady-eura.md`). Druhá tabulka
+§ 5 metodiky: náklady eura, které se odečítají od vrstvy 1. Do mezistavu
+ve `vysledky/README.md` se nezapočítávají, dokud Tomáš neodpoví.
+
+**Vklad do ESM** (deterministicky ze Smlouvy o ESM, manifest
+`s1_esm_treaty2026`, a klíče ECB, `s1_ecb_capkey`):
+
+- příspěvkový klíč (čl. 11) je podíl ČNB na kapitálu ECB mezi národními
+  bankami členů ESM a ČR; klíče ECB platné od 1. 1. 2024 jsou ve skriptu
+  opsané ze stránky ECB „Capital subscription“ (aktualizace 1. 1. 2026,
+  čteno 24. 12. 2026), stránku nearchivujeme kvůli licenci;
+- kapitál ESM se při přistoupení zvýší v poměru vah nového a stávajících
+  členů (čl. 10 odst. 3), splacený kapitál ČR je tedy splacený kapitál
+  stávajících členů × k / (1 − k). Splacený kapitál stávajících členů
+  bereme úměrně jejich klíči ECB z dnešních 81 677,1 mil. EUR (čl. 8
+  odst. 2) a 21 členů;
+- dočasná korekce (čl. 42 odst. 2): je-li HDP na obyvatele ČR v eurech
+  v roce před přistoupením pod 75 % průměru EU (Eurostat `nama_10_pc`),
+  je klíč 25 % podílu na kapitálu ECB + 75 % podílu na HND eurozóny
+  (Eurostat `nasa_10_nf_tr`, B5G, součet členů ESM v roce přistoupení
+  a ČR), oba podíly zaokrouhlené na 0,0001 p. b. Korekce platí 12 let od
+  přijetí eura (čl. 42 odst. 3), pak ČR doplatí do plného klíče;
+- splátky: pět ročních po 20 % od přistoupení (čl. 41 odst. 1). ESM vznikl
+  v roce 2012, ve scénářích A–C by ČR byla zakládajícím členem;
+- převod na koruny konverzním kurzem scénáře K1 a K2 (§ 2), denní kurzy
+  devizového trhu ČNB (`cnb_kurzy_rok_*`);
+- splacený kapitál je aktivum (akcie ESM). Položka `esm_alternativni_naklad`
+  je proto citlivost: úrok z kapitálu splaceného do konce předchozího roku
+  výnosem 10letých dluhopisů ČR.
+
+| Scénář | Přistoupení k ESM (rok testu) | HDP na obyv. v % EU | Korekce do | Klíč | Splaceno při vstupu | Doplatek po korekci |
+|---|---|---:|---|---:|---:|---:|
+| A | 2012 (2011) | 61,3 | 2016 | 1,7427 % | 1 406,4 mil. EUR | 530,5 mil. EUR |
+| B | 2012 (2011) | 61,3 | 2021 | 1,7427 % | 1 406,4 mil. EUR | 530,5 mil. EUR |
+| C | 2012 (2011) | 61,3 | 2024 | 1,7427 % | 1 406,4 mil. EUR | 530,5 mil. EUR |
+| D | 2019 (2018) | 66,1 | 2031 (po konci dat) | 1,8483 % | 1 508,1 mil. EUR | 428,8 mil. EUR |
+
+Plný klíč (bez korekce) dává 1 936,9 mil. EUR splaceného a 16 948 mil. EUR
+upsaného kapitálu. MF a ČNB (Vyhodnocení 2025, s. 29, `s1_o026`, `s1_o027`)
+uvádějí 49,1 a 429,8 mld. Kč při 25,2 Kč/EUR, tj. 1 948 a 17 056 mil. EUR;
+rozdíl je 0,6 %. Při přistoupení v roce 2026 by korekce neplatila: HDP na
+obyvatele ČR byl v roce 2025 na 76,3 % průměru EU (v roce 2024 na 73,4 %).
+
+Sloupec `ecb_doplatek_kapitalu_mil_eur` v `naklady_eura_esm.csv` je
+informativní (do součtu nejde): zbytek upsaného kapitálu ECB, který by ČNB
+doplatila při přijetí eura, 204,5 mil. EUR (MF a ČNB: 0,2 mld. EUR,
+`s1_o028`).
+
+**Jednorázové náklady přechodu:** % HDP × HDP v roce přijetí eura
+(`eurostat_nama_10_gdp_cz`). Vlastní odhad pro ČR ÚV ani ČNB nepublikovaly
+(`s1_o037`, `s1_o038`), proto převzaté rozpětí:
+
+| Varianta | % HDP | Zdroj |
+|---|---:|---|
+| nízká | 0,3 | ÚV 2014 podle Laciny a Šustera (`s1_o016`), NBS 2006 pro SK (`s1_o048`) |
+| střední | 0,55 | předpoklad: střed rozsahu |
+| vysoká | 0,8 | ÚV 2014 podle Laciny a Šustera (`s1_o017`) |
+
+**Jednorázový efekt na ceny:** p. b. × výdaje domácností na konečnou
+spotřebu v roce přijetí eura (Eurostat `nama_10_gdp`, P31_S14, zdroj
+`eurostat_nama_10_gdp_cz_p31_s14`). Odhady Eurostatu pro nové členy
+(changeover reporty v `zdroje/archiv/`): SI ≈0,3 (`s3_o06`), SK 0–0,3
+(`s3_o01`), EE 0,2–0,3 (`s3_o08`), LV 0,12–0,21 (`s3_o11`), LT 0,04–0,11
+(`s3_o13`), HR 0,04–0,20 (`s3_o15`). Nízká varianta je nejmenší střed
+intervalu (0,075 p. b.), střední medián středů (0,158), vysoká největší
+horní mez (0,3).
+
+**Výsledky.** `naklady_eura_esm.csv` (klíč a splátky po scénářích),
+`naklady_eura_po_letech.csv` (po scénářích, kurzech K1/K2 a letech),
+`naklady_eura_scenare.csv` (součty po položkách: `esm_splaceny_kapital`,
+`esm_alternativni_naklad`, `prechod`, `ceny`, `celkem` = splacený
+kapitál + přechod + ceny). Scénář B, K1, střední varianta, nominálně:
+ESM 52,2, přechod 21,7, ceny 3,0, celkem 76,9 mld. Kč.
+
+**Ověření.** Klíč a splátky scénáře D jsem přepočetla vlastním kódem
+přímo z JSON Eurostatu (bez `spolecne.py` a funkcí skriptu): HDP na
+obyvatele 66,07 % EU, podíl na HND 1,6773 %, klíč 1,8483 %, splaceno
+1 508,14 mil. EUR, při K1 25,725 Kč/EUR 38,80 mld. Kč, shodně se skriptem.
+Testy `NakladyEura` zčervenaly na deseti mutacích (hranice 75 % včetně,
+prohozené váhy korekce, k/100 místo k/(1 − k), bez doplatku, K1 z prvního
+dne roku, alternativní náklad ze stavu běžného roku, členové ESM bez
+ohledu na rok, průměr místo mediánu, jednorázové položky o rok dřív, rok
+testu korekce = rok přistoupení).

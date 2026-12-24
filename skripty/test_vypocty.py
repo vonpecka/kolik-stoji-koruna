@@ -11,6 +11,7 @@ import kanal_3_4_kurzove_riziko as k34
 import kanal_3_3_uvery as k33
 import kanal_3_5_statni_dluh as k35
 import kanal_5_vklady as k5
+import naklady_eura as ne
 import spolecne as s
 
 
@@ -227,3 +228,93 @@ class Kanal5(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NakladyEura(unittest.TestCase):
+    # HDP na obyvatele: ČR 80 % průměru EU (bez korekce), 70 % (s korekcí)
+    BEZ = {"CZ": {2018: 80.0}, "EU27_2020": {2018: 100.0}}
+    S_KOREKCI = {"CZ": {2018: 70.0}, "EU27_2020": {2018: 100.0}}
+
+    def test_klic_bez_korekce(self):
+        k = ne.klic_esm(2019, self.BEZ, {})
+        self.assertFalse(k["korekce"])
+        # splacený kapitál ESM × klíč ČNB / součet klíčů ECB všech 21 členů, nezávisle na roce
+        plny = 81677.1 * 1.9623 / 82.7464
+        self.assertAlmostEqual(k["splaceny_mil_eur"], plny, places=6)
+        self.assertAlmostEqual(ne.klic_esm(2026, self.BEZ | {"CZ": {2025: 80.0}, "EU27_2020": {2025: 100.0}},
+                                           {})["splaceny_mil_eur"], plny, places=6)
+        # MF a ČNB 2025 (s1_o026): 49,1 mld. Kč při 25,2 Kč/EUR
+        self.assertAlmostEqual(plny / (49.1e3 / 25.2), 1.0, delta=0.01)
+        # upsaný kapitál: celkový závazek 429,8 mld. Kč (s1_o027)
+        self.assertAlmostEqual(k["upsany_plny_mil_eur"] / (429.8e3 / 25.2), 1.0, delta=0.01)
+        # přesně 75 % korekci nezakládá (čl. 42: „less than 75 %“)
+        hranice = {"CZ": {2018: 75.0}, "EU27_2020": {2018: 100.0}}
+        self.assertFalse(ne.klic_esm(2019, hranice, {})["korekce"])
+
+    def test_klic_s_korekci(self):
+        # členové ESM v roce 2019: všichni kromě HR a BG; HND každého člena 100, ČR 50
+        clenove = [z for z, r in ne.EURO_ROK.items() if r <= 2019]
+        self.assertEqual(len(clenove), 19)
+        hnd = {z: {2018: 100.0} for z in clenove} | {"CZ": {2018: 50.0}}
+        k = ne.klic_esm(2019, self.S_KOREKCI, hnd)
+        self.assertTrue(k["korekce"])
+        w = sum(ne.KLIC_ECB[z] for z in clenove)
+        podil_ecb = 1.9623 / (w + 1.9623) * 100
+        podil_hnd = 50 / 1950 * 100
+        klic = 0.25 * round(podil_ecb, 4) + 0.75 * round(podil_hnd, 4)
+        self.assertAlmostEqual(k["klic_pct"], klic, places=9)
+        splaceny_clenu = 81677.1 * w / 82.7464
+        self.assertAlmostEqual(k["splaceny_mil_eur"], splaceny_clenu * klic / (100 - klic), places=6)
+        self.assertAlmostEqual(k["splaceny_plny_mil_eur"], 81677.1 * 1.9623 / 82.7464, places=6)
+
+    def test_splatky(self):
+        k = {"rok_vstupu_esm": 2012, "korekce": True, "splaceny_mil_eur": 100.0, "splaceny_plny_mil_eur": 130.0}
+        p = ne.splatky_esm(2009, k)
+        self.assertEqual(p, {2012: 20.0, 2013: 20.0, 2014: 20.0, 2015: 20.0, 2016: 20.0, 2021: 30.0})
+        # doplatek v roce, kdy se platí i splátka, se přičte
+        self.assertAlmostEqual(ne.splatky_esm(2004, k)[2016], 50.0)
+        self.assertNotIn(2021, ne.splatky_esm(2009, k | {"korekce": False}))
+
+    def test_konverzni_kurzy(self):
+        kurzy = {(2007, 1, 2): 28.0, (2007, 12, 28): 26.0, (2008, 1, 2): 26.0,
+                 (2008, 12, 30): 26.6, (2008, 12, 31): 26.93, (2009, 1, 2): 27.0}
+        k = ne.konverzni_kurzy(kurzy, 2009)
+        self.assertAlmostEqual(k["K1"], 26.93)
+        self.assertAlmostEqual(k["K2"], (28.0 + 26.0 + 26.0 + 26.6 + 26.93) / 5)
+
+    def test_ceny_pb(self):
+        # středy: SI 0,3, SK 0,15, EE 0,25, LV 0,165, LT 0,075, HR 0,12
+        p = ne.ceny_pb()
+        self.assertAlmostEqual(p["nizka"], 0.075)
+        self.assertAlmostEqual(p["stredni"], (0.15 + 0.165) / 2)
+        self.assertAlmostEqual(p["vysoka"], 0.3)
+
+    def test_vypocet(self):
+        kurzy_k = {sc: {"K1": 25.0} for sc in s.SCENARE}
+        roky = range(2003, 2026)
+        hdp = {r: 1000e3 for r in roky}          # mil. Kč -> 1000 mld. Kč
+        spotreba = {r: 500e3 for r in roky}
+        pc = {"CZ": {r: 80.0 for r in roky}, "EU27_2020": {r: 100.0 for r in roky}}
+        vynos = {r: 4.0 for r in roky}
+        _, rr = ne.vypocet(2025, kurzy_k, hdp, spotreba, pc, {}, vynos)
+        d = [r for r in rr if r["scenar"] == "D"]
+        self.assertEqual([r["rok"] for r in d], list(range(2019, 2026)))
+        splatka = 81677.1 * 1.9623 / 82.7464 / 5 * 25.0 / 1e3
+        self.assertAlmostEqual(d[0]["esm_splatka_mld_kc"], splatka)
+        self.assertEqual(d[5]["esm_splatka_mld_kc"], 0.0)
+        # alternativní náklad z kapitálu splaceného do konce předchozího roku
+        self.assertEqual(d[0]["esm_alternativni_naklad_mld_kc"], 0.0)
+        self.assertAlmostEqual(d[2]["esm_alternativni_naklad_mld_kc"], 2 * splatka * 0.04)
+        # přechod a ceny jen v roce přijetí eura
+        self.assertAlmostEqual(d[0]["prechod_stredni_mld_kc"], 1000 * 0.0055)
+        self.assertAlmostEqual(d[0]["ceny_vysoka_mld_kc"], 500 * 0.003)
+        self.assertEqual(d[1]["prechod_stredni_mld_kc"], 0.0)
+
+    def test_z_dat(self):
+        # nezávislý přepočet 24. 12. 2026 z JSON Eurostatu: scénář D, rok testu 2018,
+        # HDP na obyvatele 66,07 % EU, podíl HND 1,6773 %, klíč 1,8483 %
+        hdp_na_obyv, hnd, _ = ne.eurostat_data(False)
+        k = ne.klic_esm(2019, hdp_na_obyv, hnd)
+        self.assertTrue(k["korekce"])
+        self.assertAlmostEqual(k["hdp_na_obyv_pct_eu"], 66.07, places=1)
+        self.assertAlmostEqual(k["klic_pct"], 1.8483, places=4)
