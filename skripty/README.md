@@ -28,6 +28,7 @@ odpovídá `zdroje/manifest.csv`, a při neshodě skončí chybou.
 | `kanal_3_5_statni_dluh.py` | § 3.5 úroky ze státního dluhu: hlavní varianta ze stavu dluhu, citlivost z hrubé emise | `vysledky/kanal_3_5_statni_dluh_stav_*.csv` (hlavní), `vysledky/kanal_3_5_statni_dluh_po_letech.csv` a `_scenare.csv` (citlivost) |
 | `kanal_5_vklady.py` | § 5 úroky z korunových vkladů (výhoda koruny) | `vysledky/kanal_5_vklady_*.csv` |
 | `naklady_eura.py` | § 5 náklady, které by přineslo euro, NÁVRH: vklad do ESM, jednorázové náklady přechodu, jednorázový efekt na ceny | `vysledky/naklady_eura_*.csv` |
+| `vyhody_koruny.py` | § 5 kurzový závazek ČNB 2013–2017: přehled nákladu intervencí z účetních údajů ČNB (saldo kurzových rozdílů, hospodářský výsledek), NÁVRH | `vysledky/vyhody_koruny_zavazek_*.csv` |
 
 ## Stav přepočtu podle metodiky verze 3
 
@@ -469,3 +470,35 @@ prohozené váhy korekce, k/100 místo k/(1 − k), bez doplatku, K1 z prvního
 dne roku, alternativní náklad ze stavu běžného roku, členové ESM bez
 ohledu na rok, průměr místo mediánu, jednorázové položky o rok dřív, rok
 testu korekce = rok přistoupení).
+
+## § 5: výhody koruny, které nejsou kanálem (návrh)
+
+Metodika v § 5 uvádí čtyři výhody koruny. Úroky z vkladů počítá
+`kanal_5_vklady.py`, levnější státní dluh kanál 3.5. Zbylé dvě nemají
+výpočet z dat, jen převzaté odhady v `zdroje/odhady.csv`:
+
+- **Kurzový závazek ČNB 2013–2017** (kanál `5-zavazek`, `s1_o062`
+  až `s1_o091`). Dopad na inflaci, HDP, spotřebu a nezaměstnanost podle
+  CNB WP 4/2017 (Brůha, Tonner), model g3 a alternativní model, roky 2014
+  a 2015. Z téže práce i přehled dalších odhadů (Svačina, Caselli,
+  Opatrný), ty jsou sekundární. Zvlášť náklad intervencí: objemy nákupů
+  deviz, saldo kurzových rozdílů a hospodářský výsledek ČNB 2013–2018 podle
+  Ročních zpráv o výsledku hospodaření ČNB.
+- **Měnová politika v krizích** (kanál `5-mena-politika`, `s1_o092` až
+  `s1_o103`, vedle dřívějších `s1_o008`, `s1_o019`, `s1_o049`, `s2_o21`,
+  `s2_o39`, `s2_o40`). Kontrafakt „Česko v eurozóně“ pro krize 2008–2009,
+  2020 a 2022 nikdo nespočítal. Nejblíž je simulace ČNB pro roky 2021–2022
+  („ČNB nezvyšuje sazby“), ostatní je popis. Proti výhodě koruny mluví
+  vyšší růst cen v ČR než na Slovensku 2021–2022 (asi 2 p. b.).
+
+`vyhody_koruny.py` jen sečte účetní údaje ČNB za tři okna (jen 2017,
+2013–2017, 2013–2018). Výsledky: `vyhody_koruny_zavazek_po_letech.csv`
+a `vyhody_koruny_zavazek_okna.csv`, v mil. Kč, kladné = zisk ČNB. Saldo
+kurzových rozdílů 2013–2017 je −176 156 mil. Kč, hospodářský výsledek
+−67 647 mil. Kč. Do vrstvy 1 se nic nezapočítává, dokud o tom nerozhodne
+dotazník [`DOTAZNIK-5-vyhody.md`](../DOTAZNIK-5-vyhody.md).
+
+**Ověření.** Všech 42 nových údajů je opsaných z PDF nebo stránky zdroje
+(strana v `stranka`), ne ze souhrnu vyhledávače. Součty oken sedí
+s ručním součtem hodnot z Ročních zpráv. Test `VyhodyKoruny` zčervená,
+když se okno sčítá bez posledního roku.

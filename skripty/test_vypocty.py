@@ -12,6 +12,7 @@ import kanal_3_3_uvery as k33
 import kanal_3_5_statni_dluh as k35
 import kanal_5_vklady as k5
 import naklady_eura as ne
+import vyhody_koruny as vk
 import spolecne as s
 
 
@@ -226,9 +227,6 @@ class Kanal5(unittest.TestCase):
         self.assertEqual(objem, pokryto)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class NakladyEura(unittest.TestCase):
     # HDP na obyvatele: ČR 80 % průměru EU (bez korekce), 70 % (s korekcí)
@@ -318,3 +316,26 @@ class NakladyEura(unittest.TestCase):
         self.assertTrue(k["korekce"])
         self.assertAlmostEqual(k["hdp_na_obyv_pct_eu"], 66.07, places=1)
         self.assertAlmostEqual(k["klic_pct"], 1.8483, places=4)
+
+
+class VyhodyKoruny(unittest.TestCase):
+    def test_cislo(self):
+        self.assertEqual(vk.cislo("\u2212243 243"), -243243.0)
+        self.assertEqual(vk.cislo("1 790"), 1790.0)
+        self.assertEqual(vk.cislo("16,9"), 16.9)
+
+    def test_okna_z_odhadu(self):
+        # Ruční součet salda kurzových rozdílů z Ročních zpráv ČNB 2013–2017.
+        radky = {r["okno"]: r for r in vk.souhrn(vk.nacti())}
+        self.assertEqual(radky["zavazek"]["kurzove_rozdily_mil_kc"],
+                         46626 + 42815 - 17480 + 22864 - 270981)
+        self.assertEqual(radky["exit"]["hospodarsky_vysledek_mil_kc"], -243243)
+
+    def test_chybejici_rok(self):
+        data = {"kurzove_rozdily": {2013: (1.0, "x")}, "hospodarsky_vysledek": {2013: (1.0, "y")}}
+        with self.assertRaises(ValueError):
+            vk.souhrn(data)
+
+
+if __name__ == "__main__":
+    unittest.main()

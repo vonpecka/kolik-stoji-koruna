@@ -61,8 +61,11 @@ variantách (včetně převodu inflací) jsou v CSV v tomto adresáři.
   [`DOTAZNIK-3-4.md`](../DOTAZNIK-3-4.md).
 - **3.6 Evropské fondy:** čeká na odpověď Ministerstva financí na žádost
   [`zdroje/zadost-mf-kurzove-rozdily.md`](../zdroje/zadost-mf-kurzove-rozdily.md).
-- **Další výhody koruny (§ 5):** kurzový závazek ČNB 2013–2017, měnová
-  politika v krizích.
+- **Další výhody koruny (§ 5):** převzaté odhady ke kurzovému závazku ČNB
+  2013–2017 a k měnové politice v krizích jsou v `zdroje/odhady.csv`
+  (kanály `5-zavazek`, `5-mena-politika`), náklad intervencí ČNB
+  v `vyhody_koruny_zavazek_*.csv`. Do mezistavu je nezahrnujeme, dokud
+  o nich nerozhodne dotazník [`DOTAZNIK-5-vyhody.md`](../DOTAZNIK-5-vyhody.md).
 - **Náklady eura (§ 5):** návrh výpočtu (vklad do ESM, náklady přechodu,
   efekt na ceny) je v `naklady_eura_*.csv`, do mezistavu výše ho
   nezahrnujeme, dokud o volbách nerozhodne dotazník
