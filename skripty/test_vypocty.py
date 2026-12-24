@@ -1,4 +1,5 @@
 """Kontroly výpočtů: python3 -m unittest discover skripty"""
+import math
 import os
 import tempfile
 import unittest
@@ -6,6 +7,7 @@ from unittest import mock
 
 import kanal_3_1_konverze as k31
 import kanal_3_2_zajisteni as k32
+import kanal_3_4_kurzove_riziko as k34
 import kanal_3_3_uvery as k33
 import kanal_3_5_statni_dluh as k35
 import kanal_5_vklady as k5
@@ -141,6 +143,47 @@ class Stahovani(unittest.TestCase):
             with open(cesta, "w", encoding="utf-8") as f:
                 f.write('indicator_id;snapshot_id;period;value\n"X";;"20190131";1.5\n"X";;"20190228";\n')
             self.assertEqual(s.arad_rady(cesta), {"X": {(2019, 1): 1.5}})
+
+
+class Kanal34(unittest.TestCase):
+    def test_cena_opce_nbs(self):
+        # NBS 2006, s. 20: σ 1,6 %, 180 dní, kurz 38 SKK/EUR -> cena opce 0,17 SKK
+        self.assertAlmostEqual(38 * k34.cena_opce(0.016, 180), 0.17, places=2)
+        # ručně: 2·N(0,05·√(180/365)/2) − 1 ≈ 2 · 0,0175562 · 0,398942 = 0,014008
+        self.assertAlmostEqual(k34.cena_opce(0.05, 180), 0.0140071, places=6)
+
+    def test_volatilita(self):
+        # střídavě ±ln 1,01, 259 změn (130 kladných): výběrový rozptyl
+        # (259·l² − l²/259) / 258, volatilita = odmocnina × √259
+        kurz, x = {}, 25.0
+        for i in range(260):
+            kurz[f"2021-{1 + i // 22:02d}-{1 + i % 22:02d}"] = x
+            x *= 1.01 if i % 2 == 0 else 1 / 1.01
+        kurz["2020-12-31"] = 50.0  # skok přes přelom roku se do roku 2021 nepočítá
+        sigma = k34.volatilita_po_letech(kurz)[2021]
+        l = math.log(1.01)
+        self.assertAlmostEqual(sigma, math.sqrt((259 * l * l - l * l / 259) / 258 * 259), places=9)
+
+    def test_naklad(self):
+        bu = {"G": {2021: (500.0, 300.0)}, "S": {2021: (50.0, 80.0)},
+              "D1": {2021: (1.0, 1.0)}, "IN2": {2021: (10.0, 20.0)}}
+        rady = {"kurz": {2021: 25.0}, "hdp": {2021: 5000.0}}
+        r = k34.naklady_po_letech(bu, {2021: "EA20"}, {2021: 0.05}, rady)[2021]
+        # |200| + |−30| + 0 + |−10| = 240 mil. EUR × 25 = 6 mld. Kč
+        self.assertAlmostEqual(r["expozice_mld_kc"], 6.0)
+        self.assertAlmostEqual(r["expozice_saldo_bu_mld_kc"], 4.0)
+        cena = k34.cena_opce(0.05, 180)
+        self.assertAlmostEqual(r["naklad_stredni_mld_kc"], 6.0 * (1 - 0.36) * 0.5 * cena)
+        # nízký náklad bere vysoký podíl zajištění (0,45) a 90 dní
+        self.assertAlmostEqual(r["naklad_nizka_mld_kc"], 6.0 * 0.55 * 0.5 * k34.cena_opce(0.05, 90))
+
+    def test_z_dat_2020(self):
+        # nezávislý přepočet 24. 12. 2026: expozice 721,92 mld. Kč, σ 7,52 %
+        bu, partner = k34.bezny_ucet_s_eurozonou(False)
+        sigma = k34.volatilita_po_letech(k34.denni_kurz(False))
+        r = k34.naklady_po_letech(bu, partner, sigma, s.obchod_s_eurozonou(False))[2020]
+        self.assertAlmostEqual(r["expozice_mld_kc"], 721.92, places=1)
+        self.assertAlmostEqual(r["volatilita_pct"], 7.52, places=1)
 
 
 class Kanal33(unittest.TestCase):

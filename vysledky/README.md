@@ -55,8 +55,10 @@ variantách (včetně převodu inflací) jsou v CSV v tomto adresáři.
 - **3.1:** eurové platby mezi tuzemskými firmami, převody domácností, nákupy
   v eurech z domova a DCC (chybí objem nebo podíl).
 - **3.2:** typická marže bank na forwardech a zajištění dovozu.
-- **3.4 Kurzové riziko nezajištěných firem:** započítáme jen se spolehlivými
-  daty a metodou (otevřená otázka 2), jinak kanál vyřadíme s odůvodněním.
+- **3.4 Kurzové riziko nezajištěných firem:** návrh výpočtu podle metody NBS
+  (2006) je v `kanal_3_4_kurzove_riziko_*.csv`, do mezistavu výše ho
+  nezahrnujeme, dokud o metodě nerozhodne dotazník
+  [`DOTAZNIK-3-4.md`](../DOTAZNIK-3-4.md).
 - **3.6 Evropské fondy:** čeká na odpověď Ministerstva financí na žádost
   [`zdroje/zadost-mf-kurzove-rozdily.md`](../zdroje/zadost-mf-kurzove-rozdily.md).
 - **Další výhody koruny a náklady eura (§ 5):** kurzový závazek ČNB

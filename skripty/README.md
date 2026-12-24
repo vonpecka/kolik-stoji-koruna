@@ -23,6 +23,7 @@ odpovídá `zdroje/manifest.csv`, a při neshodě skončí chybou.
 |---|---|---|
 | `kanal_3_1_konverze.py` | § 3.1 konverze měn: firmy (obchod s eurozónou) a domácnosti (cesty), tři varianty spreadu | `vysledky/kanal_3_1_konverze_*.csv` |
 | `kanal_3_2_zajisteni.py` | § 3.2 kurzové zajištění: zajištěný vývoz do eurozóny × přirážka forwardu, tři varianty | `vysledky/kanal_3_2_zajisteni_*.csv` |
+| `kanal_3_4_kurzove_riziko.py` | § 3.4 kurzové riziko nezajištěných firem, NÁVRH podle NBS 2006: čistá salda běžného účtu s eurozónou × cena opce z volatility kurzu, tři varianty | `vysledky/kanal_3_4_kurzove_riziko_*.csv` |
 | `kanal_3_3_uvery.py` | § 3.3 úroky z úvěrů firem a domácností: hlavní varianta ze stavu úvěrů, citlivost z nových úvěrů | `vysledky/kanal_3_3_uvery_stav_*.csv` (hlavní), `vysledky/kanal_3_3_uvery_po_letech.csv` a `_scenare.csv` (citlivost) |
 | `kanal_3_5_statni_dluh.py` | § 3.5 úroky ze státního dluhu: hlavní varianta ze stavu dluhu, citlivost z hrubé emise | `vysledky/kanal_3_5_statni_dluh_stav_*.csv` (hlavní), `vysledky/kanal_3_5_statni_dluh_po_letech.csv` a `_scenare.csv` (citlivost) |
 | `kanal_5_vklady.py` | § 5 úroky z korunových vkladů (výhoda koruny) | `vysledky/kanal_5_vklady_*.csv` |
@@ -329,3 +330,55 @@ Eurostatu (bez `spolecne.py`): firmy 11,768, domácnosti 2,144, zajištění
 1,441 mld. Kč ve střední variantě, shodně s výsledky. Testy
 `Kanal31a32` zčervenaly na mutacích (jen vývoz místo obratu, opačné pořadí
 EA19/EA20, přirážka bez dělení stem).
+
+## Kanál 3.4: kurzové riziko nezajištěných firem (návrh)
+
+**Stav: návrh k posouzení** (`DOTAZNIK-3-4.md`). Metodika § 3.4 kanál
+započítává, jen když najdeme spolehlivá data a metodu. Rešerše 24. 12. 2026
+přímou kvantifikaci pro Česko nenašla; metodu ale má studie NBS pro
+Slovensko (Šuster a kol. 2006, PDF s. 20–21, manifest `s1_nbs2006_suster`,
+odhad `s1_o047`: 0,02 % HDP, rozsah 0,01–0,08). Skript ji počítá pro Česko
+po letech z dat.
+
+**Vzorec.** Náklad v roce t = expozice × (1 − podíl zajištěný deriváty)
+× ½ × cena opce, kde
+
+- **expozice** je součet absolutních čistých sald běžného účtu ČR
+  s eurozónou po položkách: zboží (G), služby (S), náhrady zaměstnancům
+  (D1) a druhotné důchody (IN2), Eurostat `bop_c6_a` (zdroj
+  `eurostat_bop_c6_a_cz_eurozona_bu`), převod ročním průměrným kurzem.
+  Čisté saldo vynechává obchody, které se přirozeně zajistí příjmy
+  a výdaji v eurech. Investiční důchody, které NBS započítává, chybí:
+  jejich debet vůči eurozóně (ani debet primárních důchodů celkem) Eurostat
+  za ČR nezveřejňuje. Finanční a kapitálové transakce včetně eurových úvěrů
+  firem se nezapočítávají, stejně jako u NBS;
+- **podíl zajištěný deriváty** se odečítá, protože jeho cenu nese kanál 3.2.
+  Hodnoty jsou z 3.2 (30/36/45 %), nízký náklad bere vysoký podíl;
+- **cena opce** je cena ATM-forward opce podle Garmana a Kohlhagena jako
+  podíl z hodnoty 1 eura, 2N(σ√T/2) − 1, s r_EUR = 0 (nadsazuje nejvýš
+  o r_EUR·T). σ je roční volatilita: směrodatná odchylka denních log změn
+  referenčního kurzu ECB CZK/EUR v roce × odmocnina z jejich počtu (zdroj
+  `ecb_EXR_D.CZK.EUR.SP00.A`). Změna přes přelom roku se nepočítá;
+- **½** je předpoklad NBS: za úplné zajištění firmy nejsou ochotné platit
+  plnou teoretickou cenu.
+
+| Parametr | Nízká | Střední | Vysoká |
+|---|---|---|---|
+| doba zajištění T | 90 dní (předpoklad) | 180 dní (NBS) | 365 dní (předpoklad, roční horizont šetření ČNB a SP ČR) |
+| podíl přijatelné ceny | ½ (NBS) | ½ (NBS) | ½ (NBS) |
+| podíl zajištěný deriváty (odečte se) | 45 % | 36 % | 30 % |
+
+Sloupec `expozice_saldo_bu_mld_kc` je citlivost: absolutní saldo všech čtyř
+položek dohromady (v letech 2009–2024 je to 94 % hlavní expozice). Volatilita
+je nejnižší v letech kurzového závazku ČNB (0,6 % v roce 2016), nejvyšší
+v letech 2008–2009 a 2020 (přes 7 %). Rok 2025 chybí jako u 3.1 a 3.2.
+
+**Ověření.** Vzorec dává pro parametry NBS (σ 1,6 %, 180 dní, kurz
+38 SKK/EUR) cenu opce 0,17 SKK, stejně jako NBS. Rok 2020 jsem přepočetla
+vlastním kódem přímo z JSON Eurostatu a CSV ECB (bez `spolecne.py`):
+expozice 721,92 mld. Kč, σ 7,52 %, náklad ve střední variantě 4,87 mld. Kč
+(s T = 0,5 roku 4,90, poměr odpovídá √(180/182,5)). Testy `Kanal34`
+zčervenaly na šesti mutacích (½ → 1, 360 místo 365 dní, saldo celkem místo
+součtu sald, bez odečtu zajištění, σ√T místo σ√T/2, změna přes přelom
+roku).
+
