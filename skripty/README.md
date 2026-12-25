@@ -29,6 +29,7 @@ odpovídá `zdroje/manifest.csv`, a při neshodě skončí chybou.
 | `kanal_5_vklady.py` | § 5 úroky z korunových vkladů (výhoda koruny) | `vysledky/kanal_5_vklady_*.csv` |
 | `naklady_eura.py` | § 5 náklady, které by přineslo euro, NÁVRH: vklad do ESM, jednorázové náklady přechodu, jednorázový efekt na ceny | `vysledky/naklady_eura_*.csv` |
 | `vyhody_koruny.py` | § 5 kurzový závazek ČNB 2013–2017: přehled nákladu intervencí z účetních údajů ČNB (saldo kurzových rozdílů, hospodářský výsledek), NÁVRH | `vysledky/vyhody_koruny_zavazek_*.csv` |
+| `vrstva_2.py` | § 8 vrstva 2: převzaté odhady dopadu eura na HDP, roztříděné do skupin, nic nepřepočítává; rozsah publikovaných čísel pro Česko | `vysledky/vrstva_2_hdp.md` |
 
 ## Stav přepočtu podle metodiky verze 3
 

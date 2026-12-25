@@ -13,6 +13,7 @@ import kanal_3_5_statni_dluh as k35
 import kanal_5_vklady as k5
 import naklady_eura as ne
 import vyhody_koruny as vk
+import vrstva_2 as v2
 import spolecne as s
 
 
@@ -335,6 +336,25 @@ class VyhodyKoruny(unittest.TestCase):
         data = {"kurzove_rozdily": {2013: (1.0, "x")}, "hospodarsky_vysledek": {2013: (1.0, "y")}}
         with self.assertRaises(ValueError):
             vk.souhrn(data)
+
+
+class Vrstva2(unittest.TestCase):
+    def test_vsechny_radky_zarazene(self):
+        skupiny = v2.zatrid(v2.nacti(v2.ODHADY))
+        pocet = sum(1 for r in v2.nacti(v2.ODHADY) if r["kanal"] == "8")
+        self.assertEqual(sum(len(v) for v in skupiny.values()), pocet)
+
+    def test_nezarazeny_radek(self):
+        radky = v2.nacti(v2.ODHADY) + [{"id": "x_novy", "kanal": "8"}]
+        with self.assertRaises(ValueError):
+            v2.zatrid(radky)
+
+    def test_rozsah_cesko(self):
+        # Ručně z odhady.csv: ÚV 2014 0,7 a 2; NERV 1; Semerák a Švejnar 0,9 až 3,2.
+        skupiny = v2.zatrid(v2.nacti(v2.ODHADY))
+        self.assertEqual(v2.rozsah(skupiny["cz_uroven"]), (0.7, 3.2, 11))
+        self.assertIsNone(v2.cislo("1,5–2,5"))
+        self.assertEqual(v2.cislo("8,6"), 8.6)
 
 
 if __name__ == "__main__":

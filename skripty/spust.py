@@ -7,6 +7,7 @@ import kanal_3_5_statni_dluh
 import kanal_5_vklady
 import naklady_eura
 import vyhody_koruny
+import vrstva_2
 
 if __name__ == "__main__":
     kanal_3_1_konverze.main()
@@ -17,3 +18,4 @@ if __name__ == "__main__":
     kanal_5_vklady.main()
     naklady_eura.main()
     vyhody_koruny.main()
+    vrstva_2.main()
