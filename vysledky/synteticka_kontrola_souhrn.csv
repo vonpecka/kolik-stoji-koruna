@@ -1,0 +1,37 @@
+specifikace,popis,zeme,t0,predperioda,konec,darci,vahy,rmspe_pred_pct,prumer_mezery_po_pct,mezera_konec_pct,pomer_rmspe,p_hodnota,pocet_placeb
+hlavni,"léčba přijetím eura, pool střední a východní Evropa, konec 2019, stálé PPS 2015",SK,2009,1995–2008,2019,BG CZ HR HU PL RO,CZ:0.292 HR:0.289 RO:0.419,3.24,12.29,7.85,3.93,0.286,6
+hlavni,"léčba přijetím eura, pool střední a východní Evropa, konec 2019, stálé PPS 2015",SI,2007,1995–2006,2019,BG CZ HR HU PL RO,CZ:0.980 HU:0.020,4.07,-4.03,-7.13,1.35,0.714,6
+hlavni,"léčba přijetím eura, pool střední a východní Evropa, konec 2019, stálé PPS 2015",EE,2011,1995–2010,2019,BG CZ HR HU PL RO,CZ:0.072 HR:0.928,10.49,18.96,18.22,1.83,0.429,6
+hlavni,"léčba přijetím eura, pool střední a východní Evropa, konec 2019, stálé PPS 2015",LV,2014,1995–2013,2019,BG CZ HR HU PL RO,HR:0.217 RO:0.783,13.17,6.43,1.55,0.53,1.0,6
+hlavni,"léčba přijetím eura, pool střední a východní Evropa, konec 2019, stálé PPS 2015",LT,2015,1995–2014,2019,BG CZ HR HU PL RO,CZ:0.040 PL:0.784 RO:0.176,11.46,10.34,10.9,0.9,0.857,6
+hlavni,"léčba přijetím eura, pool střední a východní Evropa, konec 2019, stálé PPS 2015",HR,2023,1995–2022,2025,CZ HU PL RO,HU:0.730 RO:0.270,5.34,3.08,5.35,0.68,0.6,4
+erm2,léčba prvním celým rokem v ERM II (anticipace),SK,2006,1995–2005,2019,BG CZ HR HU PL RO,BG:0.070 CZ:0.212 HR:0.213 PL:0.376 RO:0.128,1.8,9.68,5.59,5.62,0.143,6
+erm2,léčba prvním celým rokem v ERM II (anticipace),SI,2005,1995–2004,2019,BG CZ HR HU PL RO,CZ:0.973 HU:0.027,4.44,-3.25,-7.0,1.14,0.857,6
+erm2,léčba prvním celým rokem v ERM II (anticipace),EE,2005,1995–2004,2019,BG CZ HR HU PL RO,HR:0.801 PL:0.155 RO:0.044,7.34,18.21,19.06,2.61,0.571,6
+erm2,léčba prvním celým rokem v ERM II (anticipace),LV,2006,1995–2005,2019,BG CZ HR HU PL RO,HR:0.082 RO:0.918,13.47,8.84,2.27,0.84,1.0,6
+erm2,léčba prvním celým rokem v ERM II (anticipace),LT,2005,1995–2004,2019,BG CZ HR HU PL RO,HR:0.139 PL:0.285 RO:0.575,8.56,17.98,22.54,2.21,0.571,6
+erm2,léčba prvním celým rokem v ERM II (anticipace),HR,2021,1995–2020,2025,CZ HU PL RO,HU:0.744 RO:0.256,5.27,-0.07,5.16,0.76,0.6,4
+konec_posledni,"konec v posledním roce dat (pool bez zemí, které mezitím vstoupily do ERM II)",SK,2009,1995–2008,2025,CZ HU PL RO,CZ:0.391 PL:0.154 RO:0.455,3.57,5.97,3.18,1.89,0.6,4
+konec_posledni,"konec v posledním roce dat (pool bez zemí, které mezitím vstoupily do ERM II)",SI,2007,1995–2006,2025,CZ HU PL RO,CZ:0.980 HU:0.020,4.07,-3.1,1.02,1.22,0.6,4
+konec_posledni,"konec v posledním roce dat (pool bez zemí, které mezitím vstoupily do ERM II)",EE,2011,1995–2010,2025,CZ HU PL RO,CZ:0.197 HU:0.569 RO:0.234,12.08,7.27,-1.02,0.7,1.0,4
+konec_posledni,"konec v posledním roce dat (pool bez zemí, které mezitím vstoupily do ERM II)",LV,2014,1995–2013,2025,CZ HU PL RO,HU:0.136 PL:0.070 RO:0.794,13.34,-0.01,-4.39,0.33,1.0,4
+konec_posledni,"konec v posledním roce dat (pool bez zemí, které mezitím vstoupily do ERM II)",LT,2015,1995–2014,2025,CZ HU PL RO,CZ:0.040 PL:0.784 RO:0.176,11.46,9.42,6.61,0.84,0.6,4
+konec_posledni,"konec v posledním roce dat (pool bez zemí, které mezitím vstoupily do ERM II)",HR,2023,1995–2022,2025,CZ HU PL RO,HU:0.730 RO:0.270,5.34,3.08,5.35,0.68,0.6,4
+siroky_pool,"pool rozšířený o SE, NO, IS",SK,2009,1995–2008,2019,BG CZ HR HU PL RO SE NO IS,HR:0.054 PL:0.045 RO:0.729 IS:0.171,2.74,8.67,4.28,3.37,0.3,9
+siroky_pool,"pool rozšířený o SE, NO, IS",SI,2007,1995–2006,2019,BG CZ HR HU PL RO SE NO IS,HR:0.223 HU:0.260 PL:0.207 SE:0.158 IS:0.151,0.66,-1.77,-3.83,6.32,0.1,9
+siroky_pool,"pool rozšířený o SE, NO, IS",EE,2011,1995–2010,2019,BG CZ HR HU PL RO SE NO IS,HR:0.973 IS:0.027,10.42,19.01,18.54,1.85,0.4,9
+siroky_pool,"pool rozšířený o SE, NO, IS",LV,2014,1995–2013,2019,BG CZ HR HU PL RO SE NO IS,HR:0.170 RO:0.821 IS:0.009,13.19,5.63,0.86,0.47,1.0,9
+siroky_pool,"pool rozšířený o SE, NO, IS",LT,2015,1995–2014,2019,BG CZ HR HU PL RO SE NO IS,PL:0.603 RO:0.355 IS:0.042,11.44,11.23,12.04,0.98,0.9,9
+siroky_pool,"pool rozšířený o SE, NO, IS",HR,2023,1995–2022,2025,CZ HU PL RO SE NO IS,HU:0.730 RO:0.270,5.34,3.08,5.35,0.68,0.875,7
+zaklad_2020,stálé PPS 2020,SK,2009,1995–2008,2019,BG CZ HR HU PL RO,CZ:0.123 HR:0.141 PL:0.233 RO:0.502,2.62,4.23,-2.14,2.07,0.571,6
+zaklad_2020,stálé PPS 2020,SI,2007,1995–2006,2019,BG CZ HR HU PL RO,CZ:0.939 HR:0.061,3.92,-4.1,-7.12,1.39,0.714,6
+zaklad_2020,stálé PPS 2020,EE,2011,1995–2010,2019,BG CZ HR HU PL RO,CZ:0.093 HR:0.907,10.6,18.74,18.07,1.79,0.429,6
+zaklad_2020,stálé PPS 2020,LV,2014,1995–2013,2019,BG CZ HR HU PL RO,HR:0.063 RO:0.937,12.96,1.62,-3.48,0.26,1.0,6
+zaklad_2020,stálé PPS 2020,LT,2015,1995–2014,2019,BG CZ HR HU PL RO,CZ:0.118 PL:0.314 RO:0.568,11.31,12.14,12.46,1.07,0.714,6
+zaklad_2020,stálé PPS 2020,HR,2023,1995–2022,2025,CZ HU PL RO,HU:0.889 RO:0.111,4.47,4.57,6.84,1.11,0.4,4
+bezne_pps,běžné PPS bez převodu na stálé ceny,SK,2009,1995–2008,2019,BG CZ HR HU PL RO,CZ:0.255 HR:0.621 RO:0.125,2.94,8.23,-7.05,4.06,0.143,6
+bezne_pps,běžné PPS bez převodu na stálé ceny,SI,2007,1995–2006,2019,BG CZ HR HU PL RO,CZ:1.000,6.93,-3.8,-8.19,0.88,0.857,6
+bezne_pps,běžné PPS bez převodu na stálé ceny,EE,2011,1995–2010,2019,BG CZ HR HU PL RO,HR:0.960 RO:0.040,11.83,23.72,22.32,2.02,0.286,6
+bezne_pps,běžné PPS bez převodu na stálé ceny,LV,2014,1995–2013,2019,BG CZ HR HU PL RO,BG:0.047 HR:0.431 RO:0.523,8.73,3.6,-2.13,0.57,0.857,6
+bezne_pps,běžné PPS bez převodu na stálé ceny,LT,2015,1995–2014,2019,BG CZ HR HU PL RO,CZ:0.258 PL:0.197 RO:0.545,11.91,9.95,10.27,0.84,0.429,6
+bezne_pps,běžné PPS bez převodu na stálé ceny,HR,2023,1995–2022,2025,CZ HU PL RO,HU:0.744 RO:0.256,5.21,3.17,2.27,0.62,0.4,4

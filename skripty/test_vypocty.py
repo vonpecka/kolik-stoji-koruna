@@ -1,4 +1,7 @@
 """Kontroly výpočtů: python3 -m unittest discover skripty"""
+import csv
+import itertools
+import json
 import math
 import os
 import tempfile
@@ -14,6 +17,7 @@ import kanal_5_vklady as k5
 import naklady_eura as ne
 import vyhody_koruny as vk
 import vrstva_2 as v2
+import synteticka_kontrola as sk
 import spolecne as s
 
 
@@ -355,6 +359,117 @@ class Vrstva2(unittest.TestCase):
         self.assertEqual(v2.rozsah(skupiny["cz_uroven"]), (0.7, 3.2, 11))
         self.assertIsNone(v2.cislo("1,5–2,5"))
         self.assertEqual(v2.cislo("8,6"), 8.6)
+
+
+class SyntetickaKontrola(unittest.TestCase):
+    @staticmethod
+    def presne_vahy(cil, darci):
+        """Nezávislé řešení: projde všechny podmnožiny dárců, na každé vyřeší
+        nejmenší čtverce s podmínkou součtu 1 (soustava KKT) a vezme nejlepší
+        nezáporné řešení."""
+        J = len(darci)
+        nejlepsi = (math.inf, None)
+        for n in range(1, J + 1):
+            for S in itertools.combinations(range(J), n):
+                # [2 G_S  1; 1' 0] [w; mu] = [2 c_S; 1]
+                A = [[2 * sum(darci[i][t] * darci[k][t] for t in range(len(cil))) for k in S] + [1.0]
+                     for i in S] + [[1.0] * n + [0.0]]
+                b = [2 * sum(darci[i][t] * cil[t] for t in range(len(cil))) for i in S] + [1.0]
+                m = len(b)
+                M = [radek[:] + [bi] for radek, bi in zip(A, b)]
+                try:
+                    for k in range(m):
+                        piv = max(range(k, m), key=lambda r: abs(M[r][k]))
+                        if abs(M[piv][k]) < 1e-12:
+                            raise ZeroDivisionError
+                        M[k], M[piv] = M[piv], M[k]
+                        for r in range(m):
+                            if r != k:
+                                f = M[r][k] / M[k][k]
+                                M[r] = [x - f * y for x, y in zip(M[r], M[k])]
+                    x = [M[r][m] / M[r][r] for r in range(m)]
+                except ZeroDivisionError:
+                    continue
+                w = [0.0] * J
+                for i, wi in zip(S, x[:n]):
+                    w[i] = wi
+                if min(w) < -1e-9:
+                    continue
+                f = sum((cil[t] - sum(w[j] * darci[j][t] for j in range(J))) ** 2 for t in range(len(cil)))
+                if f < nejlepsi[0]:
+                    nejlepsi = (f, w)
+        return nejlepsi[1]
+
+    def test_projekce(self):
+        self.assertEqual(sk.projekce_na_simplex([0.2, 0.3, 0.5]), [0.2, 0.3, 0.5])
+        self.assertEqual(sk.projekce_na_simplex([5.0, 0.0, 0.0]), [1.0, 0.0, 0.0])
+        w = sk.projekce_na_simplex([0.9, 0.9, -3.0])
+        self.assertAlmostEqual(w[0], 0.5)
+        self.assertAlmostEqual(w[2], 0.0)
+
+    def test_konvexni_kombinace(self):
+        d1, d2, d3 = [10.0, 12.0, 15.0, 13.0], [20.0, 18.0, 25.0, 30.0], [5.0, 40.0, 1.0, 7.0]
+        cil = [0.3 * a + 0.7 * b for a, b in zip(d1, d2)]
+        w, mezera = sk.vahy(cil, [d1, d2, d3])
+        for skutecna, ocekavana in zip(w, [0.3, 0.7, 0.0]):
+            self.assertAlmostEqual(skutecna, ocekavana, places=6)
+        self.assertLess(mezera, 1e-9)
+
+    def test_mimo_obal(self):
+        # Cíl nad všemi dárci: celá váha na nejvyšším dárci.
+        w, _ = sk.vahy([100.0, 110.0], [[10.0, 11.0], [50.0, 55.0]])
+        self.assertAlmostEqual(w[1], 1.0, places=6)
+
+    def test_zasazeni(self):
+        self.assertEqual(sk.prvni_cely_rok_erm2("SK"), 2006)
+        self.assertEqual(sk.prvni_cely_rok_erm2("DK"), 1999)
+        self.assertTrue(sk.zasazena("HR", 2020))
+        self.assertFalse(sk.zasazena("HR", 2019))
+        self.assertTrue(sk.zasazena("BG", 2025))
+        self.assertFalse(sk.zasazena("CZ", 2025))
+
+    def test_p_hodnota(self):
+        rady = {z: {r: v for r, v in zip(range(2000, 2006), hodnoty)} for z, hodnoty in {
+            "L": [10, 11, 12, 13, 20, 22], "A": [9, 10, 11, 12, 13, 14],
+            "B": [11, 12, 13, 14, 15, 16], "C": [10, 11.5, 12, 13.5, 14, 15]}.items()}
+        v = sk.synteticka_kontrola(rady, "L", ["A", "B", "C"], 2004, 2005, 2000)
+        p, pomery = sk.placebo(rady, v)
+        ocekavane = (1 + sum(1 for x in pomery.values() if x >= v["pomer_rmspe"])) / 4
+        self.assertEqual(p, ocekavane)
+        self.assertEqual(p, 0.25)  # léčená země má po roce 2004 zdaleka největší skok
+
+    def test_nezavisly_prepocet_slovenska(self):
+        # Řady vlastním čtením JSON-stat (ne spolecne.eurostat_rada), váhy
+        # výčtem podmnožin (ne FISTA), hlavní specifikace pro Slovensko.
+        d = json.loads((s.DATA / "eurostat_nama_10_pc_pps_clv.json").read_text(encoding="utf-8"))
+        self.assertEqual(d["id"], ["freq", "unit", "na_item", "geo", "time"])
+        n_unit, n_geo, n_time = d["size"][1], d["size"][3], d["size"][4]
+        ix = {k: d["dimension"][k]["category"]["index"] for k in ("unit", "geo", "time")}
+
+        def hodnota(unit, geo, rok):
+            i = (ix["unit"][unit] * n_geo + ix["geo"][geo]) * n_time + ix["time"][str(rok)]
+            return d["value"][str(i)]
+
+        def rada(geo, rok):
+            return hodnota("CP_PPS_EU27_2020_HAB", geo, 2015) * hodnota("CLV_I15_HAB", geo, rok) / 100
+
+        self.assertEqual(n_unit, 3)
+        darci = ["BG", "CZ", "HR", "HU", "PL", "RO"]
+        pred = range(1995, 2009)
+        w = self.presne_vahy([rada("SK", r) for r in pred], [[rada(z, r) for r in pred] for z in darci])
+        po = range(2009, 2020)
+        mezery = [100 * (rada("SK", r) / sum(wi * rada(z, r) for wi, z in zip(w, darci)) - 1) for r in po]
+        prumer = sum(mezery) / len(mezery)
+
+        cesta = s.DATA / "eurostat_nama_10_pc_pps_clv.json"
+        v = sk.synteticka_kontrola(sk.rady_hdp(cesta, ["SK"] + darci), "SK", darci, 2009, 2019)
+        for a, b in zip(v["vahy"], w):
+            self.assertAlmostEqual(a, b, places=4)
+        self.assertAlmostEqual(v["prumer_mezery_po_pct"], prumer, places=3)
+        # Výsledek ve vysledky/ odpovídá přepočtu.
+        with (s.VYSLEDKY / "synteticka_kontrola_souhrn.csv").open(encoding="utf-8", newline="") as f:
+            radek = next(r for r in csv.DictReader(f) if r["specifikace"] == "hlavni" and r["zeme"] == "SK")
+        self.assertAlmostEqual(float(radek["prumer_mezery_po_pct"]), prumer, places=2)
 
 
 if __name__ == "__main__":

@@ -4,7 +4,8 @@
 (3.1, 3.2, 3.3 a 3.5) a jedné výhody koruny (vklady, `METODIKA.md` § 5).
 Kanály 3.4 a 3.6 ani zbytek § 5 ve výpočtech zatím nejsou. Vrstva 2
 (převzaté odhady dopadu na HDP, § 8) je zvlášť v
-[`vrstva_2_hdp.md`](vrstva_2_hdp.md) a s tímto mezistavem se nesčítá. Čísla
+[`vrstva_2_hdp.md`](vrstva_2_hdp.md) a s tímto mezistavem se nesčítá. Test robustnosti syntetickou kontrolou
+(§ 6, návrh, `synteticka_kontrola_*.csv`) taky stojí zvlášť a nesčítá se. Čísla
 jsou **hrubá** (§ 4): čistý náklad doplníme, až najdeme zdroj, kolik
 z úrokového rozdílu a ze spreadů zůstává tuzemským bankám.
 

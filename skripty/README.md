@@ -30,6 +30,7 @@ odpovídá `zdroje/manifest.csv`, a při neshodě skončí chybou.
 | `naklady_eura.py` | § 5 náklady, které by přineslo euro, NÁVRH: vklad do ESM, jednorázové náklady přechodu, jednorázový efekt na ceny | `vysledky/naklady_eura_*.csv` |
 | `vyhody_koruny.py` | § 5 kurzový závazek ČNB 2013–2017: přehled nákladu intervencí z účetních údajů ČNB (saldo kurzových rozdílů, hospodářský výsledek), NÁVRH | `vysledky/vyhody_koruny_zavazek_*.csv` |
 | `vrstva_2.py` | § 8 vrstva 2: převzaté odhady dopadu eura na HDP, roztříděné do skupin, nic nepřepočítává; rozsah publikovaných čísel pro Česko | `vysledky/vrstva_2_hdp.md` |
+| `synteticka_kontrola.py` | § 6 test robustnosti, NÁVRH: syntetická kontrola HDP na obyvatele ve stálých PPS pro země, které přijaly euro (SK hlavní), s Českem mezi dárci; placebo v prostoru; citlivosti | `vysledky/synteticka_kontrola_*.csv` |
 
 ## Stav přepočtu podle metodiky verze 3
 

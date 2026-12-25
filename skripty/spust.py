@@ -8,6 +8,7 @@ import kanal_5_vklady
 import naklady_eura
 import vyhody_koruny
 import vrstva_2
+import synteticka_kontrola
 
 if __name__ == "__main__":
     kanal_3_1_konverze.main()
@@ -19,3 +20,4 @@ if __name__ == "__main__":
     naklady_eura.main()
     vyhody_koruny.main()
     vrstva_2.main()
+    synteticka_kontrola.main()
